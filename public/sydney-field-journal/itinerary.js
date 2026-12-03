@@ -106,6 +106,13 @@
     coogee: { zh: 'Coogee 海滩', en: 'Coogee Beach', ll: [-33.92091, 151.25783], photo: 'coogee' },
     martin: { zh: 'Martin Place 火车站', en: 'Martin Place · Elizabeth Street', ll: [-33.8678, 151.21121] },
     central: { zh: '悉尼中央车站', en: 'Central Station', ll: [-33.883, 151.2061] },
+    martinMetro: { zh: 'Martin Place 地铁站', en: 'Martin Place Metro · Hunter Street', ll: [-33.86640, 151.21014] },
+    gadigal: { zh: 'Gadigal 地铁站', en: 'Gadigal · Park Street', ll: [-33.87272, 151.20879], photo: 'gadigal' },
+    tarongaWharf: { zh: 'Taronga Zoo 码头', en: 'Taronga Zoo Wharf', ll: [-33.84585, 151.23966] },
+    taronga: { zh: '塔龙加动物园 · 下入口', en: 'Taronga Zoo Sydney · Lower Entrance', ll: [-33.84509, 151.24197] },
+    koala: { zh: '澳洲动物区与考拉', en: 'Nura Diya Australia · Koala', ll: [-33.84271, 151.24131], photo: 'koala', park: true },
+    giraffe: { zh: '非洲草原 · 长颈鹿', en: 'African Savannah · Giraffes', ll: [-33.84323, 151.24026], photo: 'zoo', park: true },
+    birds: { zh: '海港飞鸟展示场', en: 'Free Flight Bird Presentation', ll: [-33.84397, 151.23919], photo: 'birdView', park: true },
     blowhole: {
       zh: 'Kiama 灯塔与喷水洞',
       en: 'Kiama Blowhole · Blowhole Point',
@@ -174,6 +181,21 @@
     gerringongStation: ['步行回 Gerringong 站', 'https://maps.apple.com/?daddr=Gerringong+Station,+Gerringong,+NSW&dirflg=w'],
     ferry: ['F9 渡轮线路', 'https://transportnsw.info/routes/details/sydney-ferries-network/f9/090f9'],
     pay: ['公共交通刷卡指南', 'https://transportnsw.info/tickets-fares/contactless-payments'],
+    gadigal: ['车站建筑与壁画', 'https://www.sydneymetro.info/article/sydney-metro-marvel-gadigal-station-wins-worlds-most-beautiful-interior'],
+    gadigalMap: ['Gadigal 出入口地图', 'https://transportnsw.info/document/7279/gadigal-local-area-station-guide-20261115.pdf'],
+    fromMartin: trip('Martin Place → Gadigal', 200030, 10101514, '11', '1500'),
+    earlyM1: trip('8 日 M1 地铁', 200030, 10101514, '08', '0930'),
+    earlyBus: trip('8 日 333 去 Bondi', 2000167, 202620, '08', '1010'),
+    hydeBus: ['步行到 333 的 A 站', 'https://maps.apple.com/?daddr=-33.87292,151.21007&dirflg=w'],
+    zooInfo: ['开园与设施', 'https://www.taronga.org.au/sydney-zoo/plan/visitor-information'],
+    zooTickets: ['动物园门票', 'https://www.taronga.org.au/buy-tickets'],
+    zooMap: ['园区地图', 'https://www.taronga.org.au/siteassets/tzs/map/tz-map-online.pdf'],
+    zooAnimals: ['澳洲动物路线', 'https://www.taronga.org.au/sydney-zoo/plan/get-the-most-out-of-your-visit/iconic-australia'],
+    zooAccess: ['码头与入园交通', 'https://www.taronga.org.au/sydney-zoo/plan/visitor-information/getting-here'],
+    zooBirds: ['飞鸟展示时间', 'https://www.taronga.org.au/sydney-zoo/whats-on/keeper-talks/free-flight-birds'],
+    zooOut: trip('F2 去程', 10101103, 10102022, '12', '0900'),
+    zooBack: trip('F2 返程', 10102022, 10101103, '12', '1245'),
+    airportSat: trip('周六去机场', 10101103, 10101332, '12', '1750'),
     doyles: ['Doyles 外带菜单', 'https://www.doyles.com.au/doyles-on-the-wharf-takeaway/take-away-bistro-menu/'],
     camp: ['Camp Cove 沙滩', 'https://www.woollahra.nsw.gov.au/Recreation/List-of-Parks-Reserves-and-Playgrounds/Camp-Cove-Beach'],
     hornbyAlert: ['South Head 通行提示', 'https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/south-head-heritage-trail/local-alerts'],
@@ -775,6 +797,28 @@
     links: ['planner', 'gap', 'hornby', 'market'],
   };
 
+  const fridayBay = {
+    ...watsons,
+    short: '海湾与地铁站',
+    title: '从红白灯塔，走进 Gadigal',
+    intro: '上午在 Watsons Bay 看海。14:38 回到环形码头，午后坐一站地铁去看 Gadigal 的壁画和弧形通道。晚饭留给岩石区夜市。',
+    region: 'Watsons Bay 与 Gadigal',
+    areas: { 地铁站: ['quay', 'gadigal', 'market'] },
+    photos: ['hornby', 'gadigal', 'gadigalHall', 'camp', 'gap', 'rocks'],
+    stops: [
+      ...watsonsStops,
+      stop('gadigal', '约 15:10–15:40', '从环形码头步行到 Martin Place，跟 Metro 标志搭 M1 往 Bankstown，一站到 Gadigal。由站台往上走，从 Park Street 出站。'),
+      marketStop,
+      stop('centennial', '想换成公园散步时', '百年公园另需乘车。想看水鸟和树荫，可用它替换下午的地铁站散步，傍晚回岩石区。', { optional: true }),
+    ],
+    routes: [ferryEast, walks.hornby, ['quay', [-33.8672, 151.21036], 'gadigal', 'qvb', 'market']],
+    notes: [
+      ...watsons.notes,
+      note('从海边回城，看一站地铁', 'F9 靠岸后，往 Martin Place 地铁站走，步行和进站留 20–30 分钟。到 Gadigal 看完扶梯壁画，沿 Park Street 往 George Street 走，可顺路进 QVB，再回酒店休息。', ['fromMartin', 'gadigalMap', 'qvb']),
+    ],
+    links: [...watsons.links, 'gadigal', 'fromMartin'],
+  };
+
   const thursdayBay = {
     ...watsons,
     short: '海湾与夜市',
@@ -796,65 +840,83 @@
     ],
   };
 
-  const departure = {
+  const checkoutStop = stop('hotel', '14:30 回房 · 16:00 退房',
+    '回房冲澡、整理行李。15:45 带齐东西到前台，16:00 办完退房，寄存箱子和海报筒。附近喝杯咖啡或吃点东西，17:30 回来取行李。',
+    { title: '回万豪休息、退房', guide: 'hotelCheckout', fixed: true });
+  const terminalStop = stop('airport', '17:45–18:00 离店 · 19:00 到 T1',
+    `从酒店出发，坐车到国际航站楼，或从 Circular Quay 乘 T8 经 Airport 到 International Airport。你们一起搭 ${returnFlight.number}，${returnFlight.departureTime} 起飞去广州。`,
+    { guide: 'flyHome', fixed: true });
+  const flightTicket = {
+    icon: 'plane', label: '一起返程', time: returnFlight.departureTime,
+    group: 'together', title: `${returnFlight.number} · 悉尼 T1`,
+    text: '16:00 退房 · 17:45–18:00 离店 · 目标 19:00 到 T1',
+  };
+  const checkoutNote = note('先和前台约好 16:00 退房',
+    '提前确认延迟退房和行李寄存。若酒店给的时间较早，就在早上出门前退房寄存，下午在港边吃饭休息。两种走法都在 17:30 取回行李。', ['airportSat', 'airport']);
+  const cityDeparture = {
     kit: 'departure',
-    short: '歌剧院与返程',
+    extraKit: ['歌剧院中文导览电子票和平底鞋'],
+    short: '市区与返程',
     title: '走进歌剧院，再道别',
-    intro: '11:00 前退房寄存行李。把最后一个白天留在市中心，按余票参加中文导览，在岩石区吃一顿午餐。',
+    intro: '这是留在市区的备选。上午按余票参加歌剧院中文导览，在岩石区吃午餐。下午回酒店休息，16:00 退房。',
     region: '市中心与国际航站楼',
     focus: ['opera', 'rocks', 'qvb'],
     focusName: '市区',
     photos: ['opera', 'qvb', 'rocks', 'garden'],
-    ticket: {
-      icon: 'plane',
-      label: '一起返程',
-      time: returnFlight.departureTime,
-      group: 'together',
-      title: `${returnFlight.number} · 悉尼 T1`,
-      text: '17:45–18:00 从酒店出发　·　目标 19:00 左右到 T1',
-    },
+    ticket: flightTicket,
     stops: [
-      stop('hotel', '11:00 前', '办好退房，把行李寄存在酒店。下午取行李和离店的时间先记下来。', {
-        guide: 'hotelCheckout', title: '退房，寄存行李',
-        fixed: true,
-      }),
-      stop(
-        'opera',
-        '按余票安排',
-        '中文导览约 1 小时，出发时间按实际预订。提前 15 分钟到 Lower Concourse 的 Welcome Centre 签到，导览中有台阶。',
-        { guide: 'operaTour', title: '歌剧院中文导览' },
-      ),
-      stop(
-        'rocks',
-        '午餐',
-        '一起在岩石区吃午餐、看看老街。可以带她回到头两晚自己逛过、觉得值得再去的那一家。',
-        { guide: 'rocksLunch' },
-      ),
-      stop('qvb', '时间宽裕', '喜欢建筑的话，进 QVB 看中庭、拱廊和彩窗。根据导览和去机场的时间取舍。', {
-        optional: true,
-      }),
-      stop(
-        'airport',
-        '19:00 抵达目标',
-        `先回酒店取行李，17:45–18:00 出发去 T1，目标 19:00 左右到达。你们在 ${returnFlight.departureTime} 一起搭 ${returnFlight.number} 前往广州。`,
-        { guide: 'flyHome', fixed: true },
-      ),
+      stop('opera', '上午按余票安排', '中文导览约 1 小时。按已订场次提前 15 分钟到 Lower Concourse 的 Welcome Centre 签到。', { guide: 'operaTour', title: '歌剧院中文导览' }),
+      stop('rocks', '午餐', '一起去岩石区吃午餐，带她重走第一晚记下的小巷。', { guide: 'rocksLunch' }),
+      stop('qvb', '午后备选', '沿中庭看拱廊、彩窗和悬钟。喝杯咖啡，再回酒店休息。', { optional: true }),
+      checkoutStop, terminalStop,
     ],
     routes: [
       ['opera', [-33.85978, 151.21242], 'quay', 'rocks'],
       ['rocks', [-33.8632, 151.2082], [-33.86798, 151.20665], 'qvb'],
     ],
     notes: [
-      note(
-        '先看中文场次',
-        '歌剧院中文导览每日开设，约 60 分钟。9 日一起在海湾看过帆顶，今天可以走进建筑内部。先选有余票的场次，再排午餐与 QVB。',
-      ),
-      note(
-        '离开前的三行时间',
-        '11:00 前退房，17:45–18:00 从酒店出发，目标 19:00 左右到 T1。机场建议国际航班提前 3 小时抵达。',
-      ),
+      note('留在市区的半天', '如果天气不适合游园，可选这条路线。导览提前看中文场次和余票，若已购动物园门票，先核对改期条款。', ['opera', 'zooTickets']),
+      checkoutNote,
     ],
-    links: ['opera', 'airport', 'planner'],
+    links: ['opera', 'qvb', 'airportSat', 'airport', 'planner'],
+  };
+  const zooStops = ['tarongaWharf', 'taronga', 'koala', 'giraffe', 'birds'];
+  const departure = {
+    kit: 'departure',
+    extraKit: ['Taronga Zoo Sydney 门票和园区图截图', '水、防晒霜、帽子和好走坡道的鞋', '设 12:30 下山去码头的提醒'],
+    short: '动物园与返程',
+    title: '和长颈鹿一起看海港',
+    intro: '上午在塔龙加动物园（Taronga Zoo Sydney）看考拉、长颈鹿和海港飞鸟。午后坐船回城吃饭，14:30 回酒店休息，16:00 退房。',
+    region: '悉尼港、塔龙加动物园与 T1',
+    defaultVariant: '动物园',
+    alternatives: { city: { label: '市区备选', day: cityDeparture } },
+    focus: ['quay', ...zooStops],
+    focusName: '渡轮',
+    areas: { 园内: zooStops },
+    overviewStops: ['quay', 'tarongaWharf', 'airport'],
+    zoomCap: 17,
+    photos: ['zoo', 'koala', 'birdView', 'quay'],
+    ticket: { ...flightTicket, zoo: true },
+    stops: [
+      stop('quay', '08:40 离店 · 09:12 开船', '先吃早餐，大件行李留在房间。建议 08:55 到环形码头，找开往 Taronga Zoo 的公共渡轮 F2。当前排在 4 号码头，以电子屏为准。', { guide: 'zooFerry' }),
+      stop('taronga', '09:24 下船 · 09:30 入园', '在 Taronga Zoo Wharf 下船，跟 Lower Entrance 标志步行约 3 分钟。刷门票入园，留意当天步道和展示安排。'),
+      stop('koala', '09:40–10:50', '沿园内主路往上逛 Nura Diya Australia，找袋鼠和考拉。图钉标的是考拉区，早上把时间多留给澳洲动物。'),
+      stop('giraffe', '约 11:00–11:30', '走向 African Savannah，找长颈鹿观景处。挑个能把长颈鹿、蓝色海面和对岸城市一起拍进去的位置。'),
+      stop('birds', '11:45 入座 · 12:00 开始', '天气合适就看 Free Flight Birds。若取消或座满，改在海港观景处歇一会儿。12:30 左右往下入口走。', { optional: true }),
+      stop('tarongaWharf', '13:14 返航 · 13:26 靠岸', '经下入口出园，争取 13:00 前到码头。F2 回到环形码头后就近午餐，14:30 左右回酒店。'),
+      checkoutStop, terminalStop,
+    ],
+    routes: [
+      ['quay', [-33.8539, 151.2117], [-33.8516, 151.2166], [-33.855, 151.2285], 'tarongaWharf'],
+      ['tarongaWharf', 'taronga', 'koala', 'giraffe', 'birds', 'taronga', 'tarongaWharf'],
+      [...walks.quayToCentralRail, ...walks.airportRail, 'airport'],
+    ],
+    notes: [
+      note('半天就走这一圈', '9:30 开园。园区依山而建，下入口进出，先上坡看澳洲动物，再往港湾方向走。地图上的虚线表示顺序，实际走法跟园内路标。', ['zooTickets', 'zooMap', 'zooBirds']),
+      note('回船留一班余量', '12:30 往码头走。F2 早一班 12:54 → 13:06，建议 13:14 → 13:26，晚一班 13:34 → 13:46。若渡轮停航，从主入口查 100 路公交回市区或乘出租车。', ['zooOut', 'zooBack', 'zooAccess']),
+      checkoutNote,
+    ],
+    links: ['zooTickets', 'zooMap', 'zooOut', 'zooBack', 'zooBirds', 'airportSat', 'airport'],
   };
 
   const conferenceThursday = {
@@ -892,25 +954,67 @@
     return {
       ...day,
       short: '海岸与夜市',
-      intro: day.intro + ' 晚上回岩石区逛圣诞夜市。',
-      stops: [...day.stops, marketStop],
+      intro: day.intro + ' 回城顺路逛 Gadigal 地铁站，晚上去岩石区夜市。',
+      stops: [...day.stops, stop('gadigal', '午后回城', '从海滩回市中心，步行去 Gadigal 的 Park Street 入口。沿扶梯下到站台，坐 M1 往 Tallawong，一站到 Martin Place，再走回环形码头。'), marketStop],
       focusName: '海岸',
-      photos: [...day.photos, 'rocks'],
+      areas: { 地铁站: ['gadigal', 'market'] },
+      routes: [...day.routes, ['gadigal', [-33.8672, 151.21036], 'market']],
+      photos: [...day.photos, 'gadigal', 'gadigalHall', 'rocks'],
       notes: [...day.notes, watsons.notes[1]],
-      links: [...day.links, 'market'],
+      links: [...day.links, 'gadigal', 'market'],
+    };
+  }
+  const hydeStand = [-33.87292, 151.21007];
+  function metroBeforeBeach(day, shortWalk) {
+    const coastIntro = shortWalk
+      ? '从 Icebergs 经 Tamarama 走到 Bronte 吃午饭，下午可以早点回城。'
+      : '从 Icebergs 沿海走到 Coogee，约 6 公里。想少走一点就切到 Bronte 短线。';
+    return {
+      ...day,
+      short: '地铁站与海岸',
+      title: shortWalk ? '逛完 Gadigal，走到 Bronte' : '先看 Gadigal，再去看海',
+      intro: '两个人的第一个上午，从酒店附近的 Martin Place 坐一站地铁，看完扶梯壁画，出站就能转 333 去 Bondi。' + coastIntro,
+      region: '市中心与邦迪海岸',
+      focusName: '海岸',
+      defaultScope: '地铁站',
+      areas: { 地铁站: ['martinMetro', 'gadigal'] },
+      busStand: hydeStand,
+      overviewStops: ['gadigal', 'iceberg', shortWalk ? 'bronte' : 'coogee'],
+      photos: ['gadigal', 'gadigalHall', ...day.photos],
+      ticket: {
+        icon: 'train', label: '建议出门', time: '09:10', title: 'Martin Place → Gadigal',
+        text: '09:34 到 Gadigal · 10:12 转 333 · 10:48 到 Bondi',
+      },
+      stops: [
+        stop('martinMetro', '09:10 离店 · 09:33 乘车', '步行到 Martin Place 的 Hunter Street 入口，跟 Metro 标志下楼。搭 M1 往 Bankstown，一站到 Gadigal。'),
+        stop('gadigal', '09:34–10:00', '从银色通道走向 Park Street 的扶梯壁画。出站沿 Park Street 向东，过 Elizabeth Street，在海德公园一侧的 A 站乘 333 往 North Bondi。'),
+        { ...day.stops[0], when: '10:48 下车 · 约 11:00 开始走' },
+        ...day.stops.slice(1),
+      ],
+      routes: [
+        ['martinMetro', 'gadigal', hydeStand, [-33.87635, 151.21021], [-33.88884, 151.23121],
+          [-33.89153, 151.24862], [-33.89434, 151.27308], 'iceberg'],
+        ...day.routes,
+      ],
+      notes: [
+        note('三段路，睡醒再定出发时间', '按环形码头附近的万豪估算，步行 10–15 分钟到 Martin Place 地铁站。参考 09:33 → 09:34，逛站留 20–30 分钟。昨晚她刚落地，晚起就整段顺延。', ['earlyM1', 'gadigalMap']),
+        note('Park Street 出站，转 333 去海边', '步行几分钟到 Hyde Park, Elizabeth St, Stand A。可坐 10:12 → 10:48，也可坐 10:18 → 10:54。在 Campbell Pde opp South Bondi Beach 下车，沿海往南走到 Icebergs。', ['hydeBus', 'earlyBus']),
+        ...day.notes,
+      ],
+      links: ['gadigal', 'earlyM1', 'hydeBus', 'earlyBus', ...day.links],
     };
   }
   const mainBeach = {
-    ...bondi,
+    ...metroBeforeBeach(bondi, false),
     defaultVariant: '全程 · Coogee',
-    alternatives: { bronte: { label: '短程 · Bronte', day: shortBeach } },
+    alternatives: { bronte: { label: '短程 · Bronte', day: metroBeforeBeach(shortBeach, true) } },
   };
   const fridayBeach = {
     ...withMarket(bondi),
     defaultVariant: 'Bondi 全程',
     alternatives: {
       bronte: { label: '走到 Bronte', day: withMarket(shortBeach) },
-      watsons: { label: 'Watsons Bay', day: watsons },
+      watsons: { label: 'Watsons Bay', day: fridayBay },
     },
   };
 

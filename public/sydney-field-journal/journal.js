@@ -17,7 +17,9 @@
     const [label, url] = sources[key];
     return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${icon('out')}</a>`;
   }
-  const goTo = (place) => `https://maps.apple.com/?daddr=${place.ll[0]},${place.ll[1]}`;
+  const goTo = (place) => place.park ? sources.zooMap[1] : `https://maps.apple.com/?daddr=${place.ll[0]},${place.ll[1]}`;
+  const navLabel = (place) => place.park ? '园区图' : '导航';
+  const navDesc = (place) => place.park ? '查看动物园官方地图' : '在 Apple 地图中导航到' + place.zh;
   const motion = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   const dateFor = (index) => `12 月 ${index + 6} 日`;
   const chapter = $('chapter');
@@ -49,6 +51,9 @@
     quay: ['环形码头', 'right'],
     quayStation: ['环形码头站', 'right'],
     central: ['Central', 'right'],
+    gadigal: ['Gadigal', 'left'],
+    martinMetro: ['Martin Place', 'left'],
+    tarongaWharf: ['Taronga', 'left'],
     iceberg: ['Bondi Icebergs', 'right'],
     coogee: ['Coogee', 'left'],
     darling: ['达令港', 'right'],
@@ -182,8 +187,9 @@
     });
   }
   function updateMapDetail() {
-    const condensed = scope === 'all' || current().areas;
-    map.getContainer().classList.toggle('wide-route', !!condensed && map.getZoom() < 13.5);
+    const condensed = scope === 'all' || (current().areas && !(scope === 'local' && current().busStand));
+    const threshold = current().ticket?.zoo && scope !== '园内' ? 15.5 : 13.5;
+    map.getContainer().classList.toggle('wide-route', !!condensed && map.getZoom() < threshold);
   }
   function mapStops() {
     return current().stops.filter((s) => places[s.place].ll);
@@ -191,7 +197,8 @@
   function scopeButtons() {
     const day = current();
     $('atlas').classList.toggle('town-map', Boolean(day.areas));
-    $('atlas').classList.toggle('meeting-map', scope === '会合');
+    $('atlas').classList.toggle('meeting-map', scope === '会合' || scope === '地铁站' || (scope === 'local' && !!day.busStand));
+    $('mapRegion').textContent = scope === '园内' ? '③ 考拉 · ④ 长颈鹿 · ⑤ 飞鸟' : day.region;
     $('mapScopes').innerHTML = day.focusName
       ? [
           ['local', day.focusName],
@@ -210,6 +217,7 @@
     const day = current();
     const ids = scope === 'all' ? mapStops().map((s) => s.place) : day.areas?.[scope] || day.focus;
     const points = ids.map(abs);
+    if (day.busStand && scope === '地铁站') points.push(day.busStand);
     if (day.stations?.[scope]) points.push(day.stations[scope]);
     if (!points.length) return;
     map.invalidateSize({ animate: false, pan: false });
@@ -266,8 +274,18 @@
     const day = current();
     scope = day.defaultScope || 'local';
     scopeButtons();
-    $('mapRegion').textContent = day.region;
     fitMap();
+    if (day.busStand) {
+      L.marker(day.busStand, {
+        title: '海德公园 A 站 · 333 往 North Bondi',
+        icon: L.divIcon({
+          className: 'station-pin detail-only',
+          html: '333 · A 站', iconSize: [66, 25], iconAnchor: [0, 21],
+        }),
+      }).bindPopup(`<strong>Hyde Park, Elizabeth St, Stand A</strong>
+        <p>搭 333 往 North Bondi，在 Campbell Pde opp South Bondi Beach 下车。</p>
+        <div class="note-links">${sourceLink('hydeBus')}${sourceLink('earlyBus')}</div>`).addTo(layers);
+    }
     for (const [name, position] of Object.entries(day.stations || {})) {
       L.marker(position, {
         title: name + ' 车站 · 步行导航',
@@ -330,7 +348,7 @@
       const thumb = localPhoto
         ? `<button class="popup-photo" data-popup-photo="${s.place}" aria-label="放大照片，${esc(localPhoto.caption)}"><img src="${esc(localPhoto.src)}" alt="${esc(localPhoto.caption)}"></button>`
         : '';
-      const popup = `<div class="popup-head">${thumb}<div><span class="popup-time">${esc(s.when)}</span><strong>${esc(s.title || p.zh)}</strong></div></div><p>${esc(s.body)}</p><div class="popup-actions"><button data-read-guide="${s.place}">看本站攻略</button><a href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航">导航 ${icon('out')}</a></div>`;
+      const popup = `<div class="popup-head">${thumb}<div><span class="popup-time">${esc(s.when)}</span><strong>${esc(s.title || p.zh)}</strong></div></div><p>${esc(s.body)}</p><div class="popup-actions"><button data-read-guide="${s.place}">看本站攻略</button><a href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(navDesc(p))}">${navLabel(p)} ${icon('out')}</a></div>`;
       marker.bindPopup(popup, {
         maxWidth: 228,
         minWidth: 145,
@@ -386,7 +404,8 @@
   }
   function renderStops() {
     const stops = current().stops;
-    const featured = stops.find((s) => current().focus.includes(s.place) && photos[places[s.place].photo]) || stops[0];
+    const featured = stops.find((s) => s.place === (current().ticket?.zoo ? 'giraffe' : 'gadigal'))
+      || stops.find((s) => current().focus.includes(s.place) && photos[places[s.place].photo]) || stops[0];
     pinNumbers = new Map();
     stops.forEach((s) => {
       if (places[s.place].ll && !pinNumbers.has(s.place)) pinNumbers.set(s.place, pinNumbers.size + 1);
@@ -401,7 +420,7 @@
         const bullet = n
           ? `<button class="stop-bullet" data-locate="${s.place}" aria-label="${label}">${n}</button>`
           : `<span class="stop-bullet">${icon('bag')}</span>`;
-        return `<li class="stop${s.fixed ? ' fixed' : ''}${s.optional ? ' optional' : ''}" data-place="${s.place}">${bullet}<div class="stop-time">${esc(s.when)}${s.optional ? '<i>备选</i>' : ''}</div><div class="stop-top">${n ? `<button class="stop-place" data-locate="${s.place}" title="${label}">${heading}</button>` : `<span class="stop-place">${heading}</span>`}${n ? `<a class="stop-direction" href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航到${esc(p.zh)}">导航${icon('out')}</a>` : ''}</div><p>${esc(s.body)}</p>${renderGuide(s, s === featured)}</li>`;
+        return `<li class="stop${s.fixed ? ' fixed' : ''}${s.optional ? ' optional' : ''}" data-place="${s.place}">${bullet}<div class="stop-time">${esc(s.when)}${s.optional ? '<i>备选</i>' : ''}</div><div class="stop-top">${n ? `<button class="stop-place" data-locate="${s.place}" title="${label}">${heading}</button>` : `<span class="stop-place">${heading}</span>`}${n ? `<a class="stop-direction" href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(navDesc(p))}">${navLabel(p)}${icon('out')}</a>` : ''}</div><p>${esc(s.body)}</p>${renderGuide(s, s === featured)}</li>`;
       })
       .join('');
   }
@@ -445,6 +464,19 @@
       </div>
     </section>`;
   }
+  function renderZooTicket(ticket) {
+    const steps = [['09:12', 'F2 出发'], ['13:14', 'F2 返航'], ['16:00', '退房'], [ticket.time, '起飞']];
+    return `<section class="boarding zoo-ticket" aria-label="动物园、退房与返程时间表">
+      <div class="boarding-head"><b>${icon('ferry')}塔龙加动物园</b><span>${esc(ticket.title)}</span></div>
+      <ol>${steps.map(([time, label]) =>
+        `<li><strong>${esc(time)}</strong><span>${label}</span></li>`).join('')}</ol>
+      <p><b>14:30 回房</b>整理行李，延迟退房提前与酒店确认。17:45–18:00 离店，目标 <b>19:00 到 T1</b>。</p>
+      <div class="boarding-actions">
+        ${['zooTickets', 'zooMap', 'zooBack'].map(sourceLink).join('')}
+        <button data-flight-group="together">航班票夹 ${icon('chev')}</button>
+      </div>
+    </section>`;
+  }
   function renderPage() {
     const day = current();
     activePlace = null;
@@ -466,7 +498,7 @@
     $('bottomNext').querySelector('span').textContent =
       dayIndex < 6 ? `下一页 · ${plans[planKey][dayIndex + 1].short}` : '回看七日总览';
     const ticket = day.ticket;
-    $('ticketSpot').innerHTML = ticket?.boarding ? renderBoarding(ticket) : ticket
+    $('ticketSpot').innerHTML = ticket?.zoo ? renderZooTicket(ticket) : ticket?.boarding ? renderBoarding(ticket) : ticket
       ? `<div class="ticket"><span>${icon(ticket.icon)}${esc(ticket.label)}</span><strong>${esc(ticket.time)}</strong><b>${esc(ticket.title)}</b><small>${esc(ticket.text)}</small>${ticket.group ? `<button class="ticket-link" data-flight-group="${ticket.group}">航班票夹 ${icon('chev')}</button>` : ''}</div>`
       : '';
     $('notes').innerHTML = day.notes
@@ -506,10 +538,10 @@
       .join('');
     $('planExplain').textContent =
       planKey === 'main'
-        ? `6 日和 7 日白天独自探路。7 日晚上去 T1 接她，CZ301 于 ${flights.partner.legs[1].arrivalTime} 抵达。8 日一起看海，9 日上午合影，16:00 到 ICC。`
+        ? `6、7 日白天独自探路，7 日晚去 T1 接她，CZ301 于 ${flights.partner.legs[1].arrivalTime} 抵达。8 日一起看 Gadigal，再去 Bondi。9 日上午合影、下午去 ICC。12 日上午去动物园，16:00 退房。`
         : planKey === 'swap'
           ? '10 日上午去 ICC，下午坐船去 Watsons Bay，晚上逛夜市。11 日早起去 Gerringong 和 Kiama，赶 14:55 回悉尼的火车。'
-          : '8 日一起去南海岸，9 日上午仍留给歌剧院合影。10 日参会，11 日白天在 Bondi 和 Watsons Bay 中选一处，晚上逛夜市。';
+          : '8 日一起去南海岸，9 日上午去歌剧院合影。10 日全天参会，11 日在 Bondi 和 Watsons Bay 中选一处，回城后去 Gadigal 和夜市。';
     $('overviewRows').innerHTML = plans[planKey]
       .map((_, i) => {
         const d = effectiveDay(i);
@@ -658,6 +690,7 @@
       const row = $('stops').querySelector(`[data-place="${link.dataset.readGuide}"]`);
       row.querySelector('details').open = true;
       map.closePopup();
+      if (scope === '地铁站' || scope === '园内') fitMap();
       jumpTo(row);
     };
     if (mapDialog.open) {
@@ -689,6 +722,8 @@
     map.closePopup();
     scopeButtons();
     fitMap();
+    if (scope === '地铁站') syncPlace('gadigal');
+    else markActive(null);
   });
   $('mapReset').onclick = () => {
     map.closePopup();

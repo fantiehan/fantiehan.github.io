@@ -2637,6 +2637,12 @@ html[data-offline] .offline-link {
   box-shadow: 0 1px 6px #743c1e29;
 }
 .station-pin .icon { width: 14px; height: 14px; }
+.boarding.zoo-ticket ol { grid-template-columns: repeat(4, 1fr); }
+.zoo-ticket li:nth-child(3) strong { color: var(--rust); }
+@media (max-width: 420px) {
+  .zoo-ticket .boarding-actions { gap: 0 8px; }
+  .zoo-ticket .boarding-actions .icon { display: none; }
+}
 #itinerary, #packing, #notepad, .stop, #dayTabs { scroll-margin-top: 20px; }
 #itinerary:focus, #packing:focus, #notepad:focus, .stop:focus, #dayTabs:focus { outline: none; }
 .guide-hint { margin-top: 10px; color: var(--soft); font-size: 12px; line-height: 1.65; }

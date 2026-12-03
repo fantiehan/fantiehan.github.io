@@ -223,5 +223,50 @@ window.JOURNAL_PHOTOS = {
     "src": "assets/photos/darling.webp",
     "caption": "达令港水岸入夜后的城市灯火",
     "en": "Darling Harbour"
+  },
+  "gadigal": {
+    "credit": "Chris Olszewski",
+    "source": "https://commons.wikimedia.org/wiki/File:Gadigal_railway_station,_Sydney,_2026,_09.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "src": "assets/photos/gadigal.webp",
+    "caption": "Gadigal 站扶梯尽头的瓷砖壁画《The Underneath》",
+    "en": "Gadigal · The Underneath"
+  },
+  "gadigalHall": {
+    "credit": "Nick-D",
+    "source": "https://commons.wikimedia.org/wiki/File:Corridor_in_Gadigal_railway_station_June_2025.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "src": "assets/photos/gadigalHall.webp",
+    "caption": "铝管铺满的弧形通道，通向 Gadigal 站的扶梯",
+    "en": "Gadigal · Passage"
+  },
+  "zoo": {
+    "credit": "Gerd Schenkel",
+    "source": "https://commons.wikimedia.org/wiki/File:Giraffes_at_Sydney_Taronga_Zoo.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "assets/photos/zoo.webp",
+    "caption": "Taronga 动物园的长颈鹿与海港对岸的悉尼天际线",
+    "en": "Taronga · Giraffes"
+  },
+  "koala": {
+    "credit": "Luciano Roth Coelho",
+    "source": "https://commons.wikimedia.org/wiki/File:Koala_sleeping.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "src": "assets/photos/koala.webp",
+    "caption": "Taronga 动物园里抱着树干打盹的考拉",
+    "en": "Taronga · Koala"
+  },
+  "birdView": {
+    "credit": "Nickj",
+    "source": "https://commons.wikimedia.org/wiki/File:Taronga-Zoo-before-bird-show-pano.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "src": "assets/photos/birdView.webp",
+    "caption": "从 Taronga 鸟类展示场望向悉尼港",
+    "en": "Taronga · Harbour View"
   }
 };
