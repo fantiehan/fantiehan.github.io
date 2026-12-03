@@ -66,6 +66,12 @@
     watsons: ['Watsons Bay', 'left'],
     hornby: ['Hornby', 'right'],
     opera: ['歌剧院', 'right'],
+    nurses: ['护士巷', 'left'],
+    playfair: ['老街', 'left'],
+    market: ['夜市', 'right'],
+    cove: ['坎贝尔湾', 'left'],
+    hickson: ['桥边草坪', 'right'],
+    strand: ['拱廊', 'right'],
     qvb: ['QVB', 'left'],
     point: ['麦考利夫人岬角', 'right'],
   };
@@ -189,16 +195,17 @@
   function updateMapDetail() {
     const condensed = scope === 'all' || (current().areas && !(scope === 'local' && current().busStand));
     const threshold = current().ticket?.zoo && scope !== '园内' ? 15.5 : 13.5;
-    map.getContainer().classList.toggle('wide-route', !!condensed && map.getZoom() < threshold);
+    map.getContainer().classList.toggle('wide-route', scope !== '岩石区' && !!condensed && map.getZoom() < threshold);
   }
   function mapStops() {
     return current().stops.filter((s) => places[s.place].ll);
   }
   function scopeButtons() {
     const day = current();
+    $('atlas').classList.toggle('rocks-view', scope === '岩石区');
     $('atlas').classList.toggle('town-map', Boolean(day.areas));
-    $('atlas').classList.toggle('meeting-map', scope === '会合' || scope === '地铁站' || (scope === 'local' && !!day.busStand));
-    $('mapRegion').textContent = scope === '园内' ? '③ 考拉 · ④ 长颈鹿 · ⑤ 飞鸟' : day.region;
+    $('atlas').classList.toggle('meeting-map', scope === '会合' || scope === '地铁站' || scope === '岩石区' || scope === '午后' || (scope === 'local' && !!day.busStand));
+    $('mapRegion').textContent = scope === '园内' ? '③ 考拉 · ④ 长颈鹿 · ⑤ 飞鸟' : scope === '岩石区' && day.ticket?.rocks ? '空心图钉为可选港景' : day.region;
     $('mapScopes').innerHTML = day.focusName
       ? [
           ['local', day.focusName],
@@ -253,7 +260,8 @@
     const marker = markerById.get(id);
     if (!marker) return;
     if (current().areas) {
-      scope = Object.entries(current().areas).find(([, ids]) => ids.includes(id))?.[0] || 'all';
+      scope = Object.entries(current().areas).find(([, ids]) => ids.includes(id))?.[0]
+        || (current().focus.includes(id) ? 'local' : 'all');
       scopeButtons();
       fitMap();
     }
@@ -298,8 +306,10 @@
       }).bindPopup(sourceLink(name.toLowerCase() + 'Station')).addTo(layers);
     }
     day.routes.forEach((route) => {
+      const className = day.areas?.岩石区 && ![window.JOURNAL_WALKS.lanes, window.JOURNAL_WALKS.waterfront].includes(route) ? 'other-area' : '';
       const points = route.map((point) => (typeof point === 'string' ? abs(point) : point));
       L.polyline(points, {
+        className,
         weight: 4.8,
         color: '#fff9e6',
         opacity: 0.92,
@@ -307,6 +317,7 @@
         lineJoin: 'round',
       }).addTo(layers);
       L.polyline(points, {
+        className,
         weight: 2.4,
         color: '#b46044',
         opacity: 0.98,
@@ -319,7 +330,8 @@
     mapStops().forEach((s) => {
       const p = places[s.place],
         n = pinNumbers.get(s.place);
-      const detailClass = day.overviewStops && !day.overviewStops.includes(s.place) ? ' detail-only' : '';
+      const detailClass = (day.overviewStops && !day.overviewStops.includes(s.place) ? ' detail-only' : '')
+        + (day.areas?.岩石区 && !day.areas.岩石区.includes(s.place) ? ' other-area' : '');
       const marker = L.marker(p.ll, {
         title: `${n} · ${p.zh}`,
         alt: `${n} · ${p.zh}`,
@@ -333,7 +345,7 @@
           tooltipAnchor: [0, -16],
         }),
       }).addTo(layers);
-      const tip = day.ticket?.boarding && s.place === 'hall' ? ['ICC', 'left']
+      const tip = (day.ticket?.boarding || day.areas?.午后) && s.place === 'hall' ? ['ICC', 'left']
         : day.ticket?.boarding && s.place === 'central' ? ['Central', 'left']
         : namedPins[s.place];
       if (tip)
@@ -477,6 +489,22 @@
       </div>
     </section>`;
   }
+  function renderRocksTicket(ticket) {
+    return `<section class="boarding rocks-ticket" aria-label="两个人的岩石区散步">
+      <div class="boarding-head"><b>${icon('duo')}岩石区 · 两人散步</b><span>日落约 19:59</span></div>
+      <ol>
+        <li><strong>17:00</strong><span>护士巷</span></li>
+        <li><strong>17:20</strong><span>老排屋</span></li>
+        <li><strong>17:45</strong><span>夜市晚饭</span></li>
+        <li><strong>19:15</strong><span>港边可选</span></li>
+      </ol>
+      <p>${ticket.rest ? '<b>15:00–16:40</b> 在万豪午休。' : ''}饭后想看海，再沿坎贝尔湾走到桥边草坪。</p>
+      <div class="boarding-actions">
+        ${sourceLink('market')}${sourceLink('sunset')}
+        <button data-show-area="岩石区">看散步地图 ${icon('chev')}</button>
+      </div>
+    </section>`;
+  }
   function renderPage() {
     const day = current();
     activePlace = null;
@@ -498,7 +526,7 @@
     $('bottomNext').querySelector('span').textContent =
       dayIndex < 6 ? `下一页 · ${plans[planKey][dayIndex + 1].short}` : '回看七日总览';
     const ticket = day.ticket;
-    $('ticketSpot').innerHTML = ticket?.zoo ? renderZooTicket(ticket) : ticket?.boarding ? renderBoarding(ticket) : ticket
+    $('ticketSpot').innerHTML = ticket?.rocks ? renderRocksTicket(ticket) : ticket?.zoo ? renderZooTicket(ticket) : ticket?.boarding ? renderBoarding(ticket) : ticket
       ? `<div class="ticket"><span>${icon(ticket.icon)}${esc(ticket.label)}</span><strong>${esc(ticket.time)}</strong><b>${esc(ticket.title)}</b><small>${esc(ticket.text)}</small>${ticket.group ? `<button class="ticket-link" data-flight-group="${ticket.group}">航班票夹 ${icon('chev')}</button>` : ''}</div>`
       : '';
     $('notes').innerHTML = day.notes
@@ -538,15 +566,15 @@
       .join('');
     $('planExplain').textContent =
       planKey === 'main'
-        ? `6、7 日白天独自探路，7 日晚去 T1 接她，CZ301 于 ${flights.partner.legs[1].arrivalTime} 抵达。8 日一起看 Gadigal，再去 Bondi。9 日上午合影、下午去 ICC。12 日上午去动物园，16:00 退房。`
+        ? `6、7 日白天独自探路，7 日晚去 T1 接她，CZ301 于 ${flights.partner.legs[1].arrivalTime} 抵达。8 日一起看 Gadigal，再去 Bondi。9 日中文导览、午休后逛市区再去 ICC。11 日 17:00 一起重走岩石区，逛夜市、看港景。12 日上午去动物园，16:00 退房。`
         : planKey === 'swap'
-          ? '10 日上午去 ICC，下午坐船去 Watsons Bay，晚上逛夜市。11 日早起去 Gerringong 和 Kiama，赶 14:55 回悉尼的火车。'
-          : '8 日一起去南海岸，9 日上午去歌剧院合影。10 日全天参会，11 日在 Bondi 和 Watsons Bay 中选一处，回城后去 Gadigal 和夜市。';
+          ? '10 日上午去 ICC，下午坐船去 Watsons Bay，傍晚一起逛岩石区老街和夜市。11 日早起去 Gerringong 和 Kiama，赶 14:55 回悉尼的火车。'
+          : '8 日一起去南海岸，9 日上午去歌剧院听中文导览。10 日全天参会，11 日在 Bondi 和 Watsons Bay 中选一处，回城后去 Gadigal，傍晚一起逛岩石区。';
     $('overviewRows').innerHTML = plans[planKey]
       .map((_, i) => {
         const d = effectiveDay(i);
         const thumbnail = d.photos.map((key) => photos[key]).find(Boolean) || photos.heroDay;
-        const hint = d.ticket ? `${d.ticket.time} ${d.ticket.title}` : d.region;
+        const hint = d.ticket?.rocks ? '17:00 岩石区 · 老巷、夜市与港边' : d.ticket ? `${d.ticket.time} ${d.ticket.title}` : d.region;
         return `<button class="overview-row${i === dayIndex ? ' selected' : ''}" data-day="${i}"><span class="odate"><b>12.${two(i + 6)}</b>${weekdays[i]}</span><img src="${esc(thumbnail.src)}" alt=""><span><strong>${esc(d.title)}</strong><small>${esc(hint)}</small></span>${icon('chev')}</button>`;
       })
       .join('');
@@ -629,6 +657,12 @@
   $('showOverview').onclick = openOverview;
   $('showFlights').onclick = () => openFlights();
   $('ticketSpot').addEventListener('click', (e) => {
+    const area = e.target.closest('[data-show-area]');
+    if (area) {
+      selectMapScope(area.dataset.showArea);
+      jumpTo($('atlas'));
+      return;
+    }
     const train = e.target.closest('[data-train]');
     if (train) {
       changeDay(dayIndex, { variant: train.dataset.train, animate: false });
@@ -716,14 +750,17 @@
     }
     updateTally();
   });
-  $('mapScopes').addEventListener('click', (e) => {
-    if (!e.target.dataset.scope) return;
-    scope = e.target.dataset.scope;
+  function selectMapScope(name) {
+    scope = name;
     map.closePopup();
     scopeButtons();
     fitMap();
-    if (scope === '地铁站') syncPlace('gadigal');
+    const featuredPlace = { 地铁站: 'gadigal', 岩石区: 'nurses', 午后: 'strand' }[name];
+    if (featuredPlace) syncPlace(featuredPlace);
     else markActive(null);
+  }
+  $('mapScopes').addEventListener('click', (e) => {
+    if (e.target.dataset.scope) selectMapScope(e.target.dataset.scope);
   });
   $('mapReset').onclick = () => {
     map.closePopup();

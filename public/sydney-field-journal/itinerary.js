@@ -148,6 +148,11 @@
     hornby: { zh: 'Hornby 灯塔', en: 'Hornby Lighthouse', ll: [-33.83357, 151.28099], photo: 'hornby' },
     centennial: { zh: '百年公园', en: 'Centennial Park', ll: [-33.89785, 151.23331] },
     market: { zh: '岩石区圣诞夜市', en: 'The Rocks · First Fleet Park', ll: [-33.86079, 151.20907] },
+    nurses: { zh: '岩石区 · 护士巷', en: 'Nurses Walk', ll: [-33.86050, 151.20816], photo: 'rocks' },
+    playfair: { zh: '普莱费尔街', en: 'Playfair Street', ll: [-33.85829, 151.20836], photo: 'playfair' },
+    cove: { zh: '坎贝尔湾', en: 'Campbell’s Cove', ll: [-33.85655, 151.20923], photo: 'cove' },
+    hickson: { zh: '海港大桥旁的草坪', en: 'Hickson Road Reserve', ll: [-33.85553, 151.21048], photo: 'hickson' },
+    strand: { zh: '斯特兰德拱廊', en: 'The Strand Arcade · Pitt Street', ll: [-33.86944, 151.20819], photo: 'strand' },
     qvb: {
       zh: '维多利亚女王大厦',
       en: 'Queen Victoria Building',
@@ -260,6 +265,11 @@
       'South Head 环线',
       'https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/south-head-heritage-trail',
     ],
+    operaSlots: ['中文场次与余票', 'https://www.sydneyoperahouse.com/tours/book-now/271371/0'],
+    strand: ['拱廊与店铺', 'https://www.strandarcade.com.au/'],
+    cove: ['坎贝尔湾步道', 'https://www.therocks.com/venues/campbells-cove'],
+    hickson: ['桥边草坪与港景', 'https://therocks.com/venues/hickson-road-reserve'],
+    sunset: ['悉尼日落时间', 'https://whatsonthisdate.com/app/sun/sydney/december-2026'],
     market: ['圣诞夜市日程', 'https://therocks.com/whats-on/campaigns/jolly'],
     opera: ['歌剧院中文导览', 'https://www.sydneyoperahouse.com/tours/mandarin-tour'],
     airport: ['悉尼机场出发指南', 'https://www.sydneyairport.com.au/info-sheet/prepare'],
@@ -297,28 +307,17 @@
     [-33.8492, 151.2668],
     'watsons',
   ];
-  const marketStop = stop(
-    'market',
-    '晚上',
-    '到岩石区和环形码头逛圣诞摊位。First Fleet Park 有夜间节目，晚餐也可以留在这里。',
-  );
-  const hotelRest = stop(
-    'hotel',
-    '午后',
-    '回酒店休息、取海报和参会证。把去达令港的交通时间算进 16:00 到场的计划。',
-    { guide: 'hotelPoster', title: '回酒店，取海报' },
-  );
   const posterStop = stop(
     'hall',
-    '16:00 到场',
-    '前往 Exhibition Centre 的 Hall 1–4，找到 #S4718。16:30 起贴海报，17:00–20:00 展示 PolyVision，结束后取下海报。',
-    { guide: 'poster', title: '布展与 PolyVision 展示', fixed: true },
+    '16:00 到场 · 16:30 起上墙',
+    '到 Exhibition Centre 的 Hall 1–4 找 #S4718。贴好后，和接手 17:00–20:00 展示、收海报的人当面交接，再离开。若还没约好人，今晚由你留场。',
+    { guide: 'poster', title: 'PolyVision 布展与交接', fixed: true },
   );
   const posterTicket = {
     icon: 'pin',
-    label: '海报时间',
+    label: '展示场次',
     time: '17:00–20:00',
-    title: 'PolyVision',
+    title: 'PolyVision · 贴好后交接',
     text: '16:00 到场 · 16:30 起上墙 · Hall 1–4 · #S4718',
   };
 
@@ -354,7 +353,7 @@
       stop(
         'rocks',
         '晚餐',
-        '沿 George Street 找家店坐下，好吃的记下来，之后可以带她再来。吃完累了就直接回酒店。',
+        '沿 George Street 找家店坐下，记下门牌。按推荐行程，11 日 17:00 你们会一起走进岩石区的老巷。吃完累了就直接回酒店。',
       ),
       stop(
         'dawes',
@@ -553,47 +552,40 @@
   };
   const posterMorning = {
     kit: 'poster',
-    short: '合影与海报',
-    title: '把桥和帆，拍进合照',
-    intro:
-      '上午一起第一次走近歌剧院，沿皇家植物园绕到麦考利夫人岬角合影。午后回酒店取海报，16:00 到 ICC 准备。',
-    region: '歌剧院、皇家植物园与 ICC',
+    short: '歌剧院与海报',
+    title: '一起走进帆顶，再到港边合影',
+    intro: '上午按 09:45 中文导览来排，沿 Farm Cove 去拍桥与帆。午饭后回房歇约一小时，14:15 出门穿过两座老商场。15:20 你从 QVB 去 ICC。',
+    region: '歌剧院、皇家植物园、市区与 ICC',
     focus: ['opera', 'garden', 'point'],
     focusName: '上午',
-    photos: ['garden', 'opera', 'botanic', 'exhibition'],
+    areas: { 午后: ['strand', 'qvb', 'hall'] },
+    photos: ['opera', 'botanic', 'garden', 'strand', 'qvb', 'exhibition'],
     ticket: posterTicket,
     stops: [
-      stop(
-        'opera',
-        '上午',
-        '从环形码头东侧一起走到 Bennelong Point，贴近帆形屋顶，在外侧台阶和海边平台拍照。',
-        { title: '第一次一起走近歌剧院' },
-      ),
-      stop(
-        'garden',
-        '沿水散步',
-        '从歌剧院旁进入皇家植物园，沿 Farm Cove 绕向对岸。朝海的长椅很适合一起坐一会儿。',
-      ),
-      stop(
-        'point',
-        '午前合影',
-        '走到 Mrs Macquarie’s Point 临 Farm Cove 的西侧，回望歌剧院和海港大桥。让两个人站在前景，把桥与帆一并收入镜头。',
-      ),
-      hotelRest,
+      stop('opera', '09:30 签到 · 09:45–10:45',
+        '建议 09:00 左右从万豪出发，沿环形码头东岸走到歌剧院下层的 Welcome Centre。两人参加 1 小时中文导览，场次以购票页为准。',
+        { title: '歌剧院 · 中文导览', guide: 'operaTour' }),
+      stop('garden', '10:45–11:30',
+        '从歌剧院东侧进皇家植物园，沿 Farm Cove 的水边绕向对岸。在长椅上歇一会儿，回头看大桥怎样一点点进入画面。'),
+      stop('point', '11:30 合影 · 11:45 折返',
+        '在岬角临 Farm Cove 的西侧，让帆顶和桥拱一同入镜。拍好就往环形码头走，给回到酒店附近留 45 分钟。'),
+      stop('hotel', '12:30 午餐 · 14:15 离店',
+        '在万豪附近吃简餐，约 13:00–13:10 回房。扣掉取海报和整理东西，能躺下休息约 50–65 分钟。',
+        { guide: 'hotelPoster', title: '午休，再取海报' }),
+      stop('strand', '约 14:35–14:45',
+        '从 Pitt Street 走进 Strand Arcade，抬头看玻璃顶和两侧回廊，在 George Street 出来。上午走久了就略过这站，直接去 QVB。'),
+      stop('qvb', '约 14:50–15:20',
+        '把这半小时留给中央穹顶、彩窗和悬钟。15:20 你带上海报直接走向 ICC 展览中心，她可以留下继续逛。',
+        { guide: 'qvbPoster', title: 'QVB · 彩窗与穹顶' }),
       posterStop,
     ],
-    routes: [walks.garden],
+    routes: [walks.garden, walks.arcades],
     notes: [
-      note(
-        '合影站在这一侧',
-        '站在岬角临 Farm Cove 的一侧，朝西横拍，让完整的桥拱和帆顶进入画面。先找好角度，再请人站在同一位置替你们按下快门。',
-      ),
-      note(
-        '午后留给海报',
-        '拍好合照就近午餐、回酒店休息。出门前带上海报和参会证，16:00 到 Exhibition Centre 找 #S4718，16:30 起用现场胶条上墙。',
-      ),
+      note('先看中文场次', '目标 09:45，提前购成人 A$50／人，两人 A$100，按官网余票安排。约不到早场就看外侧台阶和帆顶，沿水进植物园。', ['operaSlots', 'opera']),
+      note('上午走久了，午休照留', '先省去圣玛丽大教堂和海德公园。若回房晚半小时，14:45 左右再出门，只逛 QVB。若还要排队取印件，就从酒店直接去 ICC。', ['strand', 'qvb']),
+      note('贴好就走，先约好交接', '提前确定谁在现场讲解、谁在 20:00 收海报。16:30 用会场胶条上墙，确认接手的人到场后再走。', ['board', 'poster']),
     ],
-    links: ['photoSpot', 'garden', 'poster', 'board', 'venue'],
+    links: ['operaSlots', 'photoSpot', 'garden', 'strand', 'qvb', 'poster', 'board', 'venue'],
   };
 
   const kiamaStation = [-34.67258, 150.85453];
@@ -763,26 +755,44 @@
       '沿 South Head Heritage Trail 看红白相间的灯塔，走回码头，吃一份炸鱼薯条再搭船。',
     ),
   ];
+  const rocksEvening = [
+    stop('nurses', '17:00–17:20',
+      '这次一起走。沿 Nurses Walk 向北，在 Captain Tench Arcade 的巷口停一停。第一晚若有喜欢的店，这次就在门前合个影。'),
+    stop('playfair', '17:20–17:45',
+      '过 Argyle Street，沿 Playfair Street 看老排屋、阳台和路边小店。天还亮着，挑一面有光的石墙，轮流拍张街景。'),
+    stop('market', '17:45 起 · 晚餐',
+      '沿 George Street 往环形码头方向走，去 First Fleet Park 一带逛 Jolly 圣诞夜市。各选一份小吃分着尝，累了就从这里回万豪。'),
+    stop('cove', '19:15 从夜市出发',
+      '想再看一会儿海，就沿港往北走到坎贝尔湾。绕过旧仓库，在木栈道看大桥和来往的船。', { optional: true }),
+    stop('hickson', '约 19:35–19:50',
+      '沿水走到 Hickson Road Reserve，在草坪边隔水拍歌剧院，转身再看大桥。19:59 左右日落，想看天色变化就多坐一会儿。', { optional: true }),
+  ];
+  const rocksArea = rocksEvening.map(s => s.place);
+  const rocksRoutes = [walks.lanes, walks.waterfront];
   const watsons = {
     kit: 'ferry',
-    short: 'Watsons Bay',
-    title: '坐船去看红白灯塔',
-    intro: '用半天绕过海崖、沙滩和红白灯塔。午后搭渡轮回城休息，晚上再到岩石区逛圣诞夜市。',
-    region: 'Watsons Bay 与 South Head',
+    short: '海湾与岩石区',
+    title: '上午看灯塔，傍晚一起逛岩石区',
+    intro: '上午坐船去 Watsons Bay，午后回万豪歇一会儿。17:00 趁天亮，两个人重走第一晚的老巷，吃过夜市小吃，再看要不要去港边。',
+    region: 'Watsons Bay 与岩石区',
+    zoomCap: 17,
+    areas: { 岩石区: rocksArea },
+    overviewStops: ['quay', 'watsons', 'hornby', 'centennial'],
+    ticket: { rocks: true, rest: true },
     focus: ['watsons', 'gap', 'camp', 'hornby'],
     focusName: '海岬',
-    photos: ['hornby', 'camp', 'gap', 'rocks'],
+    photos: ['hornby', 'camp', 'gap', 'rocks', 'playfair', 'cove', 'hickson'],
     stops: [
-      ...watsonsStops,
-      stop(
-        'centennial',
-        '午后备选',
-        '若还想多走，再绕到百年公园。首选是回酒店歇一会儿，晚些出门逛夜市。',
-        { optional: true },
-      ),
-      marketStop,
+      {...watsonsStops[0], when: '10:15 出发 · 10:38 靠岸'},
+      ...watsonsStops.slice(1),
+      stop('hotel', '约 15:00–16:40',
+        '参考 14:15 的 F9，14:38 回到环形码头。步行回万豪，约有 1 小时 40 分钟休息和换衣服。16:40 再出门，慢慢走去护士巷。',
+        { title: '回万豪午休', guide: 'hotelRocks' }),
+      stop('centennial', '替换午休时',
+        '百年公园另需乘车。更推荐把这段时间留给午休，两个人傍晚还有力气走老街。', { optional: true }),
+      ...rocksEvening,
     ],
-    routes: [ferryEast, walks.hornby, ['quay', 'market']],
+    routes: [ferryEast, walks.hornby, ...rocksRoutes],
     notes: [
       note(
         '半日散步的两个方向',
@@ -794,7 +804,7 @@
       ),
       note('两班船之间留半天', '可以坐 10:15 的 F9，10:38 到 Watsons Bay。返程参考 14:15 开船，14:38 回到环形码头。两头都提前 10–15 分钟到码头。', ['ferryFri', 'ferryFriBack']),
     ],
-    links: ['planner', 'gap', 'hornby', 'market'],
+    links: ['planner', 'gap', 'hornby', 'market', 'hickson', 'sunset'],
   };
 
   const fridayBay = {
@@ -803,15 +813,17 @@
     title: '从红白灯塔，走进 Gadigal',
     intro: '上午在 Watsons Bay 看海。14:38 回到环形码头，午后坐一站地铁去看 Gadigal 的壁画和弧形通道。晚饭留给岩石区夜市。',
     region: 'Watsons Bay 与 Gadigal',
-    areas: { 地铁站: ['quay', 'gadigal', 'market'] },
+    ticket: { rocks: true },
+    overviewStops: [...watsons.overviewStops, 'gadigal'],
+    areas: { 地铁站: ['quay', 'gadigal'], 岩石区: rocksArea },
     photos: ['hornby', 'gadigal', 'gadigalHall', 'camp', 'gap', 'rocks'],
     stops: [
       ...watsonsStops,
       stop('gadigal', '约 15:10–15:40', '从环形码头步行到 Martin Place，跟 Metro 标志搭 M1 往 Bankstown，一站到 Gadigal。由站台往上走，从 Park Street 出站。'),
-      marketStop,
       stop('centennial', '想换成公园散步时', '百年公园另需乘车。想看水鸟和树荫，可用它替换下午的地铁站散步，傍晚回岩石区。', { optional: true }),
+      ...rocksEvening,
     ],
-    routes: [ferryEast, walks.hornby, ['quay', [-33.8672, 151.21036], 'gadigal', 'qvb', 'market']],
+    routes: [ferryEast, walks.hornby, ['quay', [-33.8672, 151.21036], 'gadigal'], ...rocksRoutes],
     notes: [
       ...watsons.notes,
       note('从海边回城，看一站地铁', 'F9 靠岸后，往 Martin Place 地铁站走，步行和进站留 20–30 分钟。到 Gadigal 看完扶梯壁画，沿 Park Street 往 George Street 走，可顺路进 QVB，再回酒店休息。', ['fromMartin', 'gadigalMap', 'qvb']),
@@ -821,18 +833,23 @@
 
   const thursdayBay = {
     ...watsons,
+    ticket: null,
+    photos: ['hornby', 'camp', 'gap', 'rocks', 'playfair'],
+    links: ['planner', 'gap', 'hornby', 'market'],
+    overviewStops: ['quay', 'watsons', 'hornby', 'hall'],
+    areas: { 岩石区: rocksArea.slice(0, 3) },
     short: '海湾与夜市',
     title: '散会后，坐船去看灯塔',
-    intro: '你上午去 ICC，两人中午在环形码头会合。下午去 Watsons Bay，回城顺路逛夜市。明早去南海岸，今晚早点休息。',
+    intro: '你上午去 ICC，两人中午在环形码头会合。下午去 Watsons Bay。若 16:38 回到环形码头，17:00 起一起逛岩石区和夜市。船晚了就少走一条街，今晚早点休息。',
     extraKit: ['参会证、对方的展板号、场次与海报'],
     stops: [
       stop('hall', '按对方场次', '先确认能上墙的时间。贴好后发消息给她，在环形码头的 F9 登船口会合。', { title: 'ICC 帮忙贴海报' }),
       stop('quay', '12:45 或 13:15 开船', '从 ICC 到码头、会合和找船预留 45–60 分钟。到 Watsons Bay 先吃炸鱼薯条，再出发去海崖。'),
       ...watsonsStops.slice(1, 4),
       stop('hornby', '约 15:15 折返', '回到 Camp Cove 后再走回码头，争取 16:00 前到。出发晚就留在沙滩，省下灯塔环线。', { optional: true }),
-      marketStop,
+      ...rocksEvening.slice(0, 3),
     ],
-    routes: [['hall', 'quay'], ...watsons.routes],
+    routes: [['hall', 'quay'], ferryEast, walks.hornby, walks.lanes],
     notes: [
       note('下午有多长', '去程参考 12:45 → 13:08 或 13:15 → 13:38，返程参考 16:15 → 16:38。若在 ICC 留到 13:00 撤展，就查 14:00 以后的船，只逛 The Gap 和 Camp Cove，吃过饭再回城。', ['ferryThu', 'ferryThuBack']),
       watsons.notes[1],
@@ -841,7 +858,7 @@
   };
 
   const checkoutStop = stop('hotel', '14:30 回房 · 16:00 退房',
-    '回房冲澡、整理行李。15:45 带齐东西到前台，16:00 办完退房，寄存箱子和海报筒。附近喝杯咖啡或吃点东西，17:30 回来取行李。',
+    '14:30 回房，冲澡和整理行李留 20–30 分钟，约有 45–55 分钟能躺下休息。15:45 带齐东西到前台，16:00 办完退房，寄存箱子和海报筒。附近喝杯咖啡或吃点东西，17:30 回来取行李。',
     { title: '回万豪休息、退房', guide: 'hotelCheckout', fixed: true });
   const terminalStop = stop('airport', '17:45–18:00 离店 · 19:00 到 T1',
     `从酒店出发，坐车到国际航站楼，或从 Circular Quay 乘 T8 经 Airport 到 International Airport。你们一起搭 ${returnFlight.number}，${returnFlight.departureTime} 起飞去广州。`,
@@ -858,7 +875,7 @@
     extraKit: ['歌剧院中文导览电子票和平底鞋'],
     short: '市区与返程',
     title: '走进歌剧院，再道别',
-    intro: '这是留在市区的备选。上午按余票参加歌剧院中文导览，在岩石区吃午餐。下午回酒店休息，16:00 退房。',
+    intro: '这是留在市区的备选。若 9 日错过中文导览，上午可按余票补上。已经看过就睡晚点，直接去岩石区吃午餐。下午回酒店休息，16:00 退房。',
     region: '市中心与国际航站楼',
     focus: ['opera', 'rocks', 'qvb'],
     focusName: '市区',
@@ -953,12 +970,15 @@
   function withMarket(day) {
     return {
       ...day,
-      short: '海岸与夜市',
-      intro: day.intro + ' 回城顺路逛 Gadigal 地铁站，晚上去岩石区夜市。',
-      stops: [...day.stops, stop('gadigal', '午后回城', '从海滩回市中心，步行去 Gadigal 的 Park Street 入口。沿扶梯下到站台，坐 M1 往 Tallawong，一站到 Martin Place，再走回环形码头。'), marketStop],
+      short: '海岸与岩石区',
+      ticket: { rocks: true },
+      zoomCap: 17,
+      overviewStops: ['gadigal', 'iceberg', 'coogee', 'bronte', 'playfair'],
+      intro: day.intro + ' 回城顺路逛 Gadigal 地铁站，17:00 一起走岩石区老巷，再逛夜市。',
+      stops: [...day.stops, stop('gadigal', '午后回城', '从海滩回市中心，步行去 Gadigal 的 Park Street 入口。沿扶梯下到站台，坐 M1 往 Tallawong，一站到 Martin Place，再走回环形码头。'), ...rocksEvening],
       focusName: '海岸',
-      areas: { 地铁站: ['gadigal', 'market'] },
-      routes: [...day.routes, ['gadigal', [-33.8672, 151.21036], 'market']],
+      areas: { 地铁站: ['gadigal', 'nurses'], 岩石区: rocksArea },
+      routes: [...day.routes, ['gadigal', [-33.8672, 151.21036], 'nurses'], ...rocksRoutes],
       photos: [...day.photos, 'gadigal', 'gadigalHall', 'rocks'],
       notes: [...day.notes, watsons.notes[1]],
       links: [...day.links, 'gadigal', 'market'],

@@ -2637,7 +2637,7 @@ html[data-offline] .offline-link {
   box-shadow: 0 1px 6px #743c1e29;
 }
 .station-pin .icon { width: 14px; height: 14px; }
-.boarding.zoo-ticket ol { grid-template-columns: repeat(4, 1fr); }
+.boarding.rocks-ticket ol, .boarding.zoo-ticket ol { grid-template-columns: repeat(4, 1fr); }
 .zoo-ticket li:nth-child(3) strong { color: var(--rust); }
 @media (max-width: 420px) {
   .zoo-ticket .boarding-actions { gap: 0 8px; }
@@ -2755,3 +2755,6 @@ html[data-offline] .offline-link {
 @media (max-width: 370px) {
   .day-shortcuts button .icon { display: none; }
 }
+
+.map-slot .atlas.rocks-view { min-height: 322px; }
+.rocks-view .other-area { display: none; }

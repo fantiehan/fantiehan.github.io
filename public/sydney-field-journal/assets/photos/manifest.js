@@ -268,5 +268,41 @@ window.JOURNAL_PHOTOS = {
     "src": "assets/photos/birdView.webp",
     "caption": "从 Taronga 鸟类展示场望向悉尼港",
     "en": "Taronga · Harbour View"
+  },
+  "strand": {
+    "credit": "Kgbo",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Strand_Arcade_interior_photographed_from_the_top_level,_Sydney_03.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "src": "assets/photos/strand.webp",
+    "caption": "斯特兰德拱廊的玻璃顶和双层回廊",
+    "en": "The Strand Arcade"
+  },
+  "playfair": {
+    "credit": "-wuppertaler",
+    "source": "https://commons.wikimedia.org/wiki/File:AUS_Sydney,_Central_Business_District,_Playfair_Street_006.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "src": "assets/photos/playfair.webp",
+    "caption": "普莱费尔街的石屋与露天餐桌",
+    "en": "Playfair Street"
+  },
+  "cove": {
+    "credit": "Jorge Láscar from Melbourne, Australia",
+    "source": "https://commons.wikimedia.org/wiki/File:Panorama_of_the_buildings_that_were_once_warehouses_in_Campbell%27s_Cove_(The_Rocks_district)_and_the_Sydney_Harbour_Bridge_(28480796454).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "src": "assets/photos/cove.webp",
+    "caption": "坎贝尔湾的旧仓库与海港大桥",
+    "en": "Campbell’s Cove"
+  },
+  "hickson": {
+    "credit": "Tangerineduel",
+    "source": "https://commons.wikimedia.org/wiki/File:1997-01_Sydney_Opera_House_from_Hickson_Road_Reserve.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "src": "assets/photos/hickson.webp",
+    "caption": "从桥边望向歌剧院，1997 年 1 月",
+    "en": "Hickson Road Reserve"
   }
 };
