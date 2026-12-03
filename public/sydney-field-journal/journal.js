@@ -191,6 +191,7 @@
   function scopeButtons() {
     const day = current();
     $('atlas').classList.toggle('town-map', Boolean(day.areas));
+    $('atlas').classList.toggle('meeting-map', scope === '会合');
     $('mapScopes').innerHTML = day.focusName
       ? [
           ['local', day.focusName],
@@ -314,7 +315,9 @@
           tooltipAnchor: [0, -16],
         }),
       }).addTo(layers);
-      const tip = namedPins[s.place];
+      const tip = day.ticket?.boarding && s.place === 'hall' ? ['ICC', 'left']
+        : day.ticket?.boarding && s.place === 'central' ? ['Central', 'left']
+        : namedPins[s.place];
       if (tip)
         marker.bindTooltip(esc(tip[0]), {
           permanent: true,
@@ -410,13 +413,37 @@
       ...Object.entries(base.alternatives).map(([key, v]) => [key, v.label]),
     ] : [];
     if (planKey !== 'meeting' && dayIndex === 4)
-      choices = [['default', '酒店出发', 'main'], ['poster', '先贴海报', 'main'], ['default', '两天对调', 'swap']];
+      choices = [
+        ['default', '酒店出发', 'main'],
+        [choiceFor() === 'later' ? 'later' : 'poster', '先贴海报', 'main'],
+        ['default', '两天对调', 'swap'],
+      ];
     if (planKey !== 'meeting' && dayIndex === 5)
       choices = [['default', '原定 · 海湾', 'main'], ['default', '对调 · 小镇', 'swap']];
     options.hidden = !choices.length;
     options.innerHTML = `<span>${icon('route')}今天的走法</span><div>` +
       choices.map(([key, label, plan = planKey]) =>
         `<button data-variant="${key}" data-schedule="${plan}" aria-pressed="${planKey === plan && choiceFor() === key}">${esc(label)}</button>`).join('') + '</div>';
+  }
+  function renderBoarding(ticket) {
+    const t = ticket.boarding;
+    const steps = [
+      [t.leave, '离开展板'], [t.meet, '大厅会合'],
+      [t.platformAt, '到站台'], [ticket.time, '列车出发'],
+    ];
+    return `<section class="boarding" aria-label="从 ICC 到 Central 的时间表">
+      <div class="boarding-head">
+        <b>${icon('train')}${esc(ticket.title)}</b>
+        <span>直达 · ${esc(t.arrive)} 到站</span>
+      </div>
+      <ol>${steps.map(([time, label]) =>
+        `<li><strong>${esc(time)}</strong><span>${esc(label)}</span></li>`).join('')}</ol>
+      <p>在 Central 中央大厅（Grand Concourse）的列车信息屏前见。暂定 <b>${esc(t.platform)} 号站台</b>，当天看屏幕确认。</p>
+      <div class="boarding-actions">
+        ${sourceLink('centralWalk')}${sourceLink(t.source)}
+        <button data-train="${esc(t.next)}" aria-label="${esc(t.switchLabel)}，查看对应的全天行程">${esc(t.switchLabel)} ${icon('chev')}</button>
+      </div>
+    </section>`;
   }
   function renderPage() {
     const day = current();
@@ -439,7 +466,7 @@
     $('bottomNext').querySelector('span').textContent =
       dayIndex < 6 ? `下一页 · ${plans[planKey][dayIndex + 1].short}` : '回看七日总览';
     const ticket = day.ticket;
-    $('ticketSpot').innerHTML = ticket
+    $('ticketSpot').innerHTML = ticket?.boarding ? renderBoarding(ticket) : ticket
       ? `<div class="ticket"><span>${icon(ticket.icon)}${esc(ticket.label)}</span><strong>${esc(ticket.time)}</strong><b>${esc(ticket.title)}</b><small>${esc(ticket.text)}</small>${ticket.group ? `<button class="ticket-link" data-flight-group="${ticket.group}">航班票夹 ${icon('chev')}</button>` : ''}</div>`
       : '';
     $('notes').innerHTML = day.notes
@@ -570,6 +597,12 @@
   $('showOverview').onclick = openOverview;
   $('showFlights').onclick = () => openFlights();
   $('ticketSpot').addEventListener('click', (e) => {
+    const train = e.target.closest('[data-train]');
+    if (train) {
+      changeDay(dayIndex, { variant: train.dataset.train, animate: false });
+      $('ticketSpot').querySelector('[data-train]').focus({ preventScroll: true });
+      return;
+    }
     const button = e.target.closest('[data-flight-group]');
     if (button) openFlights(button.dataset.flightGroup);
   });

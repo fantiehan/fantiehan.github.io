@@ -131,8 +131,9 @@
     }, ['hotelWalk', 'planner']),
     central: page('在 Central 找到南海岸线', '进站留 15 分钟', {
       会合: '提前约在中央车站 Grand Concourse 的列车信息屏附近。先核对 South Coast Line、目的地 Kiama 和发车时间，再一起走去对应站台。',
+      刷卡: '两人各自刷卡进出站。用 Apple Pay 时，选支持感应支付的 Visa、Mastercard 或 Amex。进站刷 iPhone，出站也用同一部手机上的同一张卡。',
       车上: '备水、早餐或小点心。想看海可选行进方向左侧，过 Stanwell Park 一带留意山海。快到站时把下一站的地址和班次截个图。',
-    }, ['planner']),
+    }, ['centralWalk', 'pay', 'planner']),
     blowhole: page('等一组浪，看水柱从岩缝升起', '含往返约 45–60 分钟', {
       找路: '从 Kiama 站往海边走，沿港湾去 Blowhole Point。先在灯塔下回望小镇和渔船，再走到大喷水洞的围栏观景区。',
       看浪: '听到低沉的轰鸣就留意下一组浪。东南风和合适的涌浪更容易让海水喷高，等 10 分钟也许就能拍到一组。浪小时沿岸看玄武岩和白灯塔。',

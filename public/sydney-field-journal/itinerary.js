@@ -180,7 +180,12 @@
     park: ['百年公园地图', 'https://www.centennialparklands.com.au/getattachment/Visit/Plan-your-visit/Getting-to-the-Parklands/CP-map-only-v1-web.pdf.aspx'],
     shows: ['今晚的免费演出', 'https://jollymarket.com.au/shows/'],
     qvb: ['QVB 建筑与历史', 'https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/queen-victoria-building'],
-    lateTrain: trip('Central 发车', 10101100, 10101386, '10', '1000'),
+    iccWalk: ['ICC 交通与步行说明', 'https://iccsydney.com.au/visitors/getting-here/'],
+    centralWalk: ['步行去 Central', 'https://maps.apple.com/?daddr=Central+Station,+Eddy+Avenue,+Sydney,+NSW&dirflg=w'],
+    posterTrain: trip('核对去程', 10101100, 10101386, '10', '1000'),
+    posterTransfer: trip('两镇之间', 10101386, 10101387, '10', '1330'),
+    posterReturn: trip('回悉尼', 10101387, 10101100, '10', '1710'),
+    lateTrain: trip('核对去程', 10101100, 10101386, '10', '1100'),
     lateTransfer: trip('午后去 Gerringong', 10101386, 10101387, '10', '1530'),
     lateReturn: trip('傍晚回悉尼', 10101387, 10101100, '10', '1800'),
     fridayTrain: trip('周五去 Gerringong', 10101100, 10101387, '11', '0700'),
@@ -617,40 +622,84 @@
       notes: [
         note('先存下三段车程', '在 Kiama 有 2 小时 11 分钟。Gerringong 留得更久，适合在草坡慢慢坐。想早回可选 16:31 → 19:04，想多走一会儿可选 18:35 → 21:02。', [out, hop, back]),
         date === '10'
-          ? note('如果上午要帮人贴海报', '08:45 出门适用于从酒店直接去小镇。先去 ICC 就选上方「先贴海报」改乘晚班。忙到中午可选「两天对调」，周五再去南海岸。', ['board'])
+          ? note('如果上午要帮人贴海报', '选上方「先贴海报」。建议 09:45 离开展板，10:05 在 Central 中央大厅会合，坐 10:23 的直达车。错过可切到 11:23 的走法。若要留到 13:00 撤展，选「两天对调」。', ['board'])
           : note('睡醒后再决定走多远', '她昨晚刚到。累了可以只逛 Kiama，午饭后在港边坐一会儿，查直达 Central 的回程。', ['planner']),
       ],
     };
   }
 
-  const afterPoster = {
+  // Join the waterfront path outside the exhibition halls rather than at the convention centre.
+  const hallWalk = ['hall', [-33.87506, 151.20082], ...walks.iccToCentral.slice(3), 'central'];
+  const posterTrip = {
     ...coast,
-    extraKit: ['参会证、对方海报和展板号，确认谁来撤展'],
+    extraKit: ['参会证、对方海报和展板号，约好谁讲解、谁撤展'],
+    areas: { 会合: ['hall', 'central'], ...coast.areas },
+    defaultScope: '会合',
+    region: 'ICC、Central 与南海岸',
+  };
+  const afterPoster = {
+    ...posterTrip,
     title: '贴完海报，在 Central 会合',
-    intro: '你先去 ICC，她从酒店去 Central。目标 10:40 前离开会场，两人在车站会合后坐 11:23 的车。比酒店出发的走法晚近两小时到 Kiama。',
+    intro: '你先去 ICC 贴海报，把讲解和撤展交给朋友。她从酒店直接去 Central，带上两份简餐。你们在中央大厅会合，下午一起逛 Gerringong 的草坡和海滩。',
+    focus: coast.focus.filter(id => id !== 'monkey'),
+    areas: { ...posterTrip.areas, Kiama: ['blowhole'] },
+    extraKit: [...posterTrip.extraKit, '带两份简餐上车，设 09:45 离开展板的提醒'],
     ticket: {
-      icon: 'train', label: '建议离开 ICC', time: '10:40', title: 'Central → Kiama',
-      text: '11:23 发车 · 13:38 到 Kiama · 18:35 从 Gerringong 回城',
+      time: '10:23', title: 'Central → Kiama',
+      boarding: {
+        leave: '09:45', meet: '10:05', platformAt: '10:10–10:15', platform: 14, arrive: '12:37',
+        next: 'later', switchLabel: '改乘 11:23', source: 'posterTrain',
+      },
+    },
+    stops: [
+      stop('hall', '09:15 到场 · 09:45 离开展板', '若朋友是 10:00 开始的主会第 5 场，先找板、领胶条，09:30 起上墙。拍照交接后，步行去 Central。', { title: 'ICC 帮忙贴海报' }),
+      stop('central', '10:05 会合 · 10:23 发车', '在中央大厅（Grand Concourse）的列车信息屏前见。看屏幕找 Kiama via Wolli Creek，争取 10:10–10:15 到站台，提前 8–13 分钟候车。', { title: 'Central 中央大厅' }),
+      stop('blowhole', '12:37 到 Kiama · 13:35 回站', '从车站沿港走到灯塔和喷水洞。建议 13:10 左右折返，13:35 回车站，坐 13:50 往 Bomaderry 的火车。'),
+      stop('gerringong', '13:58 到站', '沿 Belinda Street 上坡到 Fern Street。想加餐就买份点心或咖啡，再去 Tasman Drive 的草坡。'),
+      seaWalk,
+      headBack('约 16:35 从海边折返', '给上坡回站和候车留近一小时。17:33 从 Gerringong 出发，在 Kiama 换车，20:07 到 Central。'),
+    ],
+    routes: [hallWalk, [...southRail, ...harbourWalk.slice(3)], twoTowns],
+    notes: [
+      note('从展板到车厢，留 38 分钟', 'ICC 官网估计从场馆走到 Central 约 10 分钟。09:45 从展板旁动身，给出展厅、过马路和找大厅留出余量。若到 10:00 才离场，先联系她，再决定是否改乘 11:23。', ['iccWalk', 'thuMorning', 'board']),
+      note('把午饭带上车', 'Kiama 两班车之间只有 73 分钟。这趟略过 The Hungry Monkey 的堂食，把时间留给灯塔和喷水洞。若列车晚点，就缩短港边散步。', ['posterTransfer']),
+      note('回城记得在 Kiama 换车', '17:33 从 Gerringong 出发，20:07 到 Central。想多看一会儿海，可选 18:35 出发，21:02 到 Central。若上午要留在 ICC 撤展到 13:00，建议改选「两天对调」。', ['posterReturn']),
+    ],
+    links: ['posterTrain', 'posterTransfer', 'posterReturn', 'board', 'coast', 'blowhole', 'headland'],
+  };
+  const laterPoster = {
+    ...posterTrip,
+    title: '晚一班出发，先去小镇吃午饭',
+    intro: '如果会场耽搁了，发消息改约 11:05 会合。已经在 Central 就在大厅休息，11:10 再去站台。到 Kiama 先吃午饭，再去灯塔。',
+    ticket: {
+      time: '11:23', title: 'Central → Kiama',
+      boarding: {
+        leave: '10:40', meet: '11:05', platformAt: '11:10–11:15', platform: 13, arrive: '13:38',
+        next: 'poster', switchLabel: '切回 10:23', source: 'lateTrain',
+      },
     },
     stops: [
       stop('hall', '上午场建议 09:15 到场', '若是主会第 5 场，先找到展板，09:30 起上墙。10:40 前离开 ICC，给步行、会合和进站留 43 分钟。', { title: 'ICC 帮忙贴海报' }),
-      stop('central', '11:23 发车', '各自前往车站，建议 11:05 左右会合。按站内屏幕找往 Kiama 的南海岸线。'),
+      stop('central', '11:05 会合 · 11:23 发车', '在中央大厅（Grand Concourse）的列车信息屏前会合。按屏幕找往 Kiama 的南海岸线，争取 11:10–11:15 到站台。', { title: 'Central 中央大厅' }),
       stop('monkey', '13:38 到 Kiama', '先去 Collins Street 吃饭，赶在厨房午休前点餐。想多看海就选外带。'),
       stop('blowhole', '约 14:30 看灯塔', '饭后沿港去喷水洞，15:25 左右回到 Kiama 站，坐 15:41 往 Bomaderry 的车。'),
       stop('gerringong', '15:49 到站', '从车站经 Fern Street 走向海边，下午把时间多留给岬角。'),
       seaWalk,
       headBack('约 17:35 从海边折返', '18:35 从 Gerringong 出发，经 Kiama 换车，21:02 到 Central。可以在镇上备点回程吃的。'),
     ],
-    routes: [['hall', ...southRail, ...harbourWalk, kiamaStation], twoTowns],
+    routes: [hallWalk, [...southRail, ...harbourWalk, kiamaStation], twoTowns],
     notes: [
-      note('10 点贴好，走的是晚班方案', '酒店直出的车 09:21 已经开走。若是 10:00 开始的主会第 5 场，09:30 起可贴。约好由对方讲解、撤展，你们改在 Central 坐 11:23 的车。若要留到 13:00，建议选「两天对调」。', ['thuMorning', 'board']),
-      note('提前或延后怎么走', '如果两人提前到 Central，也可坐 10:23 → 12:37。若赶不上 11:23，下一班 12:23 → 14:37，改成只逛 Kiama 会更轻松。', ['lateTrain', 'lateTransfer', 'lateReturn']),
+      note('贴好就走，先约好交接', '若是 10:00 开始的主会第 5 场，09:30 起可贴。约好由朋友讲解和撤展。若要留到 13:00，建议选「两天对调」。', ['thuMorning', 'board', 'iccWalk']),
+      note('晚出发，返程也晚一点', '两镇之间坐 15:41 的火车，晚上 21:02 回到 Central。若赶不上 11:23，下一班 12:23 → 14:37，改成只逛 Kiama 更轻松。', ['lateTrain', 'lateTransfer', 'lateReturn']),
     ],
   };
   const thursdayCoast = {
     ...hotelToCoast('10'),
     defaultVariant: '酒店出发',
-    alternatives: { poster: { label: '先贴海报', day: afterPoster } },
+    alternatives: {
+      poster: { label: '先贴海报', day: afterPoster },
+      later: { label: '先贴海报 · 晚一班', day: laterPoster },
+    },
   };
 
   const fridayCoast = {
