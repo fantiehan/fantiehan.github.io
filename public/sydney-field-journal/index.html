@@ -12,13 +12,14 @@
     <link rel="icon" href="assets/ui/notebook.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="assets/photos/heroDay.webp" />
     <link rel="stylesheet" href="assets/maps/leaflet.css" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=1203b" />
     <script defer src="assets/maps/leaflet.js"></script>
     <script defer src="assets/maps/basemap.js"></script>
     <script defer src="assets/photos/manifest.js"></script>
     <script defer src="assets/maps/walks.js"></script>
-    <script defer src="itinerary.js"></script>
-    <script defer src="journal.js"></script>
+    <script defer src="itinerary.js?v=1203b"></script>
+    <script defer src="field-guide.js?v=1203b"></script>
+    <script defer src="journal.js?v=1203b"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -195,6 +196,11 @@
           <p class="chapter-intro" id="dayIntro"></p>
         </header>
         <div class="variant-line" id="routeOptions" hidden></div>
+        <nav class="day-shortcuts" aria-label="当页目录">
+          <button data-jump="itinerary"><svg class="icon" aria-hidden="true"><use href="#i-route" /></svg>地点攻略 <span id="stopCount"></span></button>
+          <button data-jump="packing"><svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>出门清单 <span id="packCount"></span></button>
+          <button data-jump="notepad"><svg class="icon" aria-hidden="true"><use href="#i-pen" /></svg>旅途便签</button>
+        </nav>
         <div id="ticketSpot"></div>
         <div class="spread">
           <div class="map-slot" id="mapSlot">
@@ -253,18 +259,29 @@
               </figcaption>
             </figure>
           </section>
-          <section class="itinerary">
+          <section class="itinerary" id="itinerary" tabindex="-1" aria-label="地点攻略">
             <div class="section-heading">
               <div>
                 <svg class="icon"><use href="#i-route" /></svg>
-                <h3>当日行程</h3>
+                <h3>地点攻略</h3>
               </div>
-              <span id="stopCount"></span>
+              <button id="toggleGuides" class="text-action" aria-controls="stops">全部展开</button>
             </div>
+            <p class="guide-hint">点地名在地图上定位，展开下方的手记看玩法。停留时间为建议，班次按 12 月 3 日查询，出发前请再核对。</p>
             <ol id="stops" class="stops"></ol>
+            <button data-jump="dayTabs" class="text-action">↑ 回到日期与地图</button>
           </section>
           <aside class="side-notes">
-            <section class="sticky">
+            <section class="pack-card" id="packing" tabindex="-1" aria-label="出门清单">
+              <div class="sticky-heading">
+                <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
+                <h3>出门清单</h3>
+                <span id="packTally" aria-live="polite"></span>
+              </div>
+              <div id="packItems"></div>
+              <div class="pack-foot"><small id="packSave"></small><button data-jump="itinerary" class="text-action">回到地点攻略</button></div>
+            </section>
+            <section class="sticky" id="notepad" tabindex="-1" aria-label="旅途便签">
               <div class="sticky-heading">
                 <svg class="icon"><use href="#i-pen" /></svg>
                 <h3>旅途便签</h3>
@@ -297,7 +314,7 @@
           ><svg class="icon"><use href="#i-book" /></svg>沿途手记 <em>·</em> Sydney, 2026</span
         >
         <div class="footer-actions">
-          <a class="offline-link" href="sydney-fieldnotes.html" download="悉尼旅行手记.html"
+          <a class="offline-link" href="sydney-fieldnotes.html?v=1203b" download="悉尼旅行手记.html"
             ><svg class="icon"><use href="#i-save" /></svg>保存离线版</a
           ><button id="creditsOpen">
             地图与摄影署名<svg class="icon"><use href="#i-chev" /></svg>

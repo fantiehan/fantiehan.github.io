@@ -2,6 +2,7 @@
   'use strict';
   const { places, sources, plans, weekdays, flights } = window.JOURNAL;
   const photos = window.JOURNAL_PHOTOS;
+  const { entries, kits } = window.JOURNAL_GUIDE;
   const $ = (id) => document.getElementById(id);
   const two = (n) => String(n).padStart(2, '0');
   const esc = (value) =>
@@ -36,7 +37,7 @@
     markerById = new Map(),
     pinNumbers = new Map();
   const selections = new Map();
-  const choiceFor = (i = dayIndex, plan = planKey) => selections.get(`${plan}-${i}`) || 'default';
+  const choiceFor = (i = dayIndex, plan = planKey) => selections.get(plans[plan][i]) || 'default';
   function effectiveDay(i, plan = planKey) {
     const day = plans[plan][i];
     return day.alternatives?.[choiceFor(i, plan)]?.day || day;
@@ -55,6 +56,7 @@
     dawes: ['Dawes Point', 'right'],
     hall: ['ICC · 展览中心', 'left'],
     blowhole: ['Kiama', 'right'],
+    gerringong: ['Gerringong', 'left'],
     werri: ['Werri Beach', 'right'],
     watsons: ['Watsons Bay', 'left'],
     hornby: ['Hornby', 'right'],
@@ -65,13 +67,13 @@
   const abs = (id) => places[id].ll;
 
   function stateFromHash() {
-    const found = location.hash.match(/^#day-0?([1-7])(?:\/(meeting))?(?:~([a-z]+))?$/);
+    const found = location.hash.match(/^#day-0?([1-7])(?:\/(meeting|swap))?(?:~([a-z]+))?$/);
     return (
       found && { index: Number(found[1]) - 1, plan: found[2] || 'main', variant: found[3] || 'default' }
     );
   }
   function saveLocation() {
-    const hash = `#day-${two(dayIndex + 1)}${planKey === 'meeting' ? '/meeting' : ''}${choiceFor() === 'default' ? '' : '~' + choiceFor()}`;
+    const hash = `#day-${two(dayIndex + 1)}${planKey === 'main' ? '' : '/' + planKey}${choiceFor() === 'default' ? '' : '~' + choiceFor()}`;
     if (location.hash !== hash) history.pushState(null, '', hash);
   }
   function centerTab(smooth) {
@@ -104,7 +106,7 @@
     if (options.variant) {
       const base = plans[planKey][dayIndex];
       selections.set(
-        `${planKey}-${dayIndex}`,
+        base,
         base.alternatives?.[options.variant] ? options.variant : 'default',
       );
     }
@@ -180,16 +182,19 @@
     });
   }
   function updateMapDetail() {
-    map.getContainer().classList.toggle('wide-route', scope === 'all' && map.getZoom() < 13.5);
+    const condensed = scope === 'all' || current().areas;
+    map.getContainer().classList.toggle('wide-route', !!condensed && map.getZoom() < 13.5);
   }
   function mapStops() {
     return current().stops.filter((s) => places[s.place].ll);
   }
   function scopeButtons() {
     const day = current();
+    $('atlas').classList.toggle('town-map', Boolean(day.areas));
     $('mapScopes').innerHTML = day.focusName
       ? [
           ['local', day.focusName],
+          ...Object.keys(day.areas || {}).map(name => [name, name]),
           ['all', '全程'],
         ]
           .map(
@@ -202,14 +207,15 @@
   function fitMap() {
     if (!map) return;
     const day = current();
-    const ids = scope === 'all' ? mapStops().map((s) => s.place) : day.focus;
+    const ids = scope === 'all' ? mapStops().map((s) => s.place) : day.areas?.[scope] || day.focus;
     const points = ids.map(abs);
+    if (day.stations?.[scope]) points.push(day.stations[scope]);
     if (!points.length) return;
     map.invalidateSize({ animate: false, pan: false });
     const dim = map.getSize();
     const horizontal = dim.x < 420 ? 32 : 55;
     map.fitBounds(L.latLngBounds(points), {
-      paddingTopLeft: [horizontal, 52],
+      paddingTopLeft: [horizontal, day.areas ? 75 : 52],
       paddingBottomRight: [horizontal, 31],
       maxZoom: day.zoomCap || 15.75,
       animate: false,
@@ -237,6 +243,11 @@
   function showStopOnMap(id) {
     const marker = markerById.get(id);
     if (!marker) return;
+    if (current().areas) {
+      scope = Object.entries(current().areas).find(([, ids]) => ids.includes(id))?.[0] || 'all';
+      scopeButtons();
+      fitMap();
+    }
     const b = $('atlas').getBoundingClientRect();
     if (b.top < 0 || b.bottom > innerHeight)
       $('atlas').scrollIntoView({ behavior: motion(), block: 'center' });
@@ -256,6 +267,17 @@
     scopeButtons();
     $('mapRegion').textContent = day.region;
     fitMap();
+    for (const [name, position] of Object.entries(day.stations || {})) {
+      L.marker(position, {
+        title: name + ' 车站 · 步行导航',
+        icon: L.divIcon({
+          className: 'station-pin detail-only',
+          html: icon('train') + '车站',
+          iconSize: [47, 24],
+          iconAnchor: [23, 12],
+        }),
+      }).bindPopup(sourceLink(name.toLowerCase() + 'Station')).addTo(layers);
+    }
     day.routes.forEach((route) => {
       const points = route.map((point) => (typeof point === 'string' ? abs(point) : point));
       L.polyline(points, {
@@ -305,7 +327,7 @@
       const thumb = localPhoto
         ? `<button class="popup-photo" data-popup-photo="${s.place}" aria-label="放大照片，${esc(localPhoto.caption)}"><img src="${esc(localPhoto.src)}" alt="${esc(localPhoto.caption)}"></button>`
         : '';
-      const popup = `<div class="popup-head">${thumb}<div><span class="popup-time">${esc(s.when)}</span><strong>${esc(s.title || p.zh)}</strong></div></div><p>${esc(s.body)}</p><a href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer">在 Apple 地图中导航 ${icon('out')}</a>`;
+      const popup = `<div class="popup-head">${thumb}<div><span class="popup-time">${esc(s.when)}</span><strong>${esc(s.title || p.zh)}</strong></div></div><p>${esc(s.body)}</p><div class="popup-actions"><button data-read-guide="${s.place}">看本站攻略</button><a href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航">导航 ${icon('out')}</a></div>`;
       marker.bindPopup(popup, {
         maxWidth: 228,
         minWidth: 145,
@@ -316,13 +338,57 @@
       markerById.set(s.place, marker);
     });
   }
+  const checked = new Map();
+  let canSave = true;
+  function isPacked(key) {
+    if (!checked.has(key) && canSave) {
+      try {
+        checked.set(key, localStorage.getItem(key) === '1');
+      } catch {
+        canSave = false;
+      }
+    }
+    return checked.get(key);
+  }
+  function updateTally() {
+    const total = $('packItems').children.length;
+    const count = $('packItems').querySelectorAll('input:checked').length;
+    $('packCount').textContent = count + '/' + total;
+    $('packTally').textContent = count === total ? '已备齐 ✓' : count + ' / ' + total;
+    $('packSave').textContent = canSave ? '勾选保存在当前浏览器' : '勾选仅在本次浏览有效';
+  }
+  function renderKit(day) {
+    $('packItems').innerHTML = [...(day.extraKit || []), ...kits[day.kit]].map((item) => {
+      const key = 'sydney-2026-kit-' + (dayIndex + 6) + '-' + item;
+      return `<label><input type="checkbox" data-key="${esc(key)}" ${isPacked(key) ? 'checked' : ''}><span>${esc(item)}</span></label>`;
+    }).join('');
+    updateTally();
+  }
+  function renderGuide(s, open) {
+    const guide = entries[s.guide || s.place];
+    const photo = photos[places[s.place].photo];
+    const tips = Object.entries(guide.tips).map(([label, body]) =>
+      `<div><dt>${esc(label)}</dt><dd>${esc(body)}</dd></div>`).join('');
+    const links = guide.links.length ? `<div class="note-links">${guide.links.map(sourceLink).join('')}</div>` : '';
+    const picture = photo ? `<button class="guide-photo" data-popup-photo="${s.place}" aria-label="放大照片，${esc(photo.caption)}">
+      <img loading="lazy" alt="${esc(photo.caption)}" src="${esc(photo.src)}">
+      <span>${icon('camera')} ${esc(photo.en)} ${icon('expand')}</span></button>` : '';
+    return `<details class="place-guide" ${open ? 'open' : ''}>
+      <summary><span>${esc(guide.title)}</span><small>${esc(guide.stay)}</small>${icon('chev')}</summary>
+      <div class="guide-body">${picture}<dl>${tips}</dl>${links}</div></details>`;
+  }
+  const guides = () => Array.from($('stops').querySelectorAll('.place-guide'));
+  function updateGuideToggle() {
+    $('toggleGuides').textContent = guides().every((g) => g.open) ? '全部收起' : '全部展开';
+  }
   function renderStops() {
     const stops = current().stops;
+    const featured = stops.find((s) => current().focus.includes(s.place) && photos[places[s.place].photo]) || stops[0];
     pinNumbers = new Map();
     stops.forEach((s) => {
       if (places[s.place].ll && !pinNumbers.has(s.place)) pinNumbers.set(s.place, pinNumbers.size + 1);
     });
-    $('stopCount').textContent = `${stops.length} 项安排`;
+    $('stopCount').textContent = `${stops.length} 站`;
     $('stops').innerHTML = stops
       .map((s) => {
         const p = places[s.place];
@@ -332,9 +398,25 @@
         const bullet = n
           ? `<button class="stop-bullet" data-locate="${s.place}" aria-label="${label}">${n}</button>`
           : `<span class="stop-bullet">${icon('bag')}</span>`;
-        return `<li class="stop${s.fixed ? ' fixed' : ''}${s.optional ? ' optional' : ''}" data-place="${s.place}">${bullet}<div class="stop-time">${esc(s.when)}${s.optional ? '<i>备选</i>' : ''}</div><div class="stop-top">${n ? `<button class="stop-place" data-locate="${s.place}" title="${label}">${heading}</button>` : `<span class="stop-place">${heading}</span>`}${n ? `<a class="stop-direction" href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航到${esc(p.zh)}">导航${icon('out')}</a>` : ''}</div><p>${esc(s.body)}</p></li>`;
+        return `<li class="stop${s.fixed ? ' fixed' : ''}${s.optional ? ' optional' : ''}" data-place="${s.place}">${bullet}<div class="stop-time">${esc(s.when)}${s.optional ? '<i>备选</i>' : ''}</div><div class="stop-top">${n ? `<button class="stop-place" data-locate="${s.place}" title="${label}">${heading}</button>` : `<span class="stop-place">${heading}</span>`}${n ? `<a class="stop-direction" href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航到${esc(p.zh)}">导航${icon('out')}</a>` : ''}</div><p>${esc(s.body)}</p>${renderGuide(s, s === featured)}</li>`;
       })
       .join('');
+  }
+  function renderOptions() {
+    const base = plans[planKey][dayIndex];
+    const options = $('routeOptions');
+    let choices = base.alternatives ? [
+      ['default', base.defaultVariant],
+      ...Object.entries(base.alternatives).map(([key, v]) => [key, v.label]),
+    ] : [];
+    if (planKey !== 'meeting' && dayIndex === 4)
+      choices = [['default', '酒店出发', 'main'], ['poster', '先贴海报', 'main'], ['default', '两天对调', 'swap']];
+    if (planKey !== 'meeting' && dayIndex === 5)
+      choices = [['default', '原定 · 海湾', 'main'], ['default', '对调 · 小镇', 'swap']];
+    options.hidden = !choices.length;
+    options.innerHTML = `<span>${icon('route')}今天的走法</span><div>` +
+      choices.map(([key, label, plan = planKey]) =>
+        `<button data-variant="${key}" data-schedule="${plan}" aria-pressed="${planKey === plan && choiceFor() === key}">${esc(label)}</button>`).join('') + '</div>';
   }
   function renderPage() {
     const day = current();
@@ -342,22 +424,7 @@
     makeTabs();
     const solo = dayIndex < 2;
     $('party').innerHTML = icon(solo ? 'solo' : 'duo') + esc(day.party || (solo ? '独自探路' : '两人同行'));
-    const base = plans[planKey][dayIndex];
-    const options = $('routeOptions');
-    options.hidden = !base.alternatives;
-    options.innerHTML = base.alternatives
-      ? `<span>${icon('route')}今天的走法</span><div>` +
-        [
-          ['default', base.defaultVariant],
-          ...Object.entries(base.alternatives).map(([key, v]) => [key, v.label]),
-        ]
-          .map(
-            ([key, label]) =>
-              `<button data-variant="${key}" aria-pressed="${choiceFor() === key}">${esc(label)}</button>`,
-          )
-          .join('') +
-        '</div>'
-      : '';
+    renderOptions();
     $('dayFlag').textContent = `DAY ${two(dayIndex + 1)}`;
     $('dayDate').textContent = `${dateFor(dayIndex)} · ${weekdays[dayIndex]}`;
     $('folioNum').textContent = two(dayIndex + 1);
@@ -389,6 +456,8 @@
     photoIndex = 0;
     updateGallery();
     renderStops();
+    updateGuideToggle();
+    renderKit(day);
     renderMap();
     $('mapDialogTitle').textContent = `${dateFor(dayIndex)} · ${day.region}`;
     document.title = `${dateFor(dayIndex)} · ${day.short} | 悉尼旅行手记`;
@@ -400,7 +469,8 @@
   function renderOverview() {
     $('planSelect').innerHTML = [
       ['main', '原定行程'],
-      ['meeting', '10 日也参会'],
+      ['swap', '10、11 日对调'],
+      ['meeting', '10 日全天参会'],
     ]
       .map(
         ([key, label]) =>
@@ -410,7 +480,9 @@
     $('planExplain').textContent =
       planKey === 'main'
         ? `6 日和 7 日白天独自探路。7 日晚上去 T1 接她，CZ301 于 ${flights.partner.legs[1].arrivalTime} 抵达。8 日一起看海，9 日上午合影，16:00 到 ICC。`
-        : '8 日一起去南海岸，9 日上午仍留给歌剧院合影。10 日参会，11 日白天在 Bondi 和 Watsons Bay 中选一处，晚上逛夜市。';
+        : planKey === 'swap'
+          ? '10 日上午去 ICC，下午坐船去 Watsons Bay，晚上逛夜市。11 日早起去 Gerringong 和 Kiama，赶 14:55 回悉尼的火车。'
+          : '8 日一起去南海岸，9 日上午仍留给歌剧院合影。10 日参会，11 日白天在 Bondi 和 Watsons Bay 中选一处，晚上逛夜市。';
     $('overviewRows').innerHTML = plans[planKey]
       .map((_, i) => {
         const d = effectiveDay(i);
@@ -518,16 +590,17 @@
   });
   $('routeOptions').addEventListener('click', (e) => {
     const el = e.target.closest('[data-variant]');
-    if (el && choiceFor() !== el.dataset.variant) {
-      changeDay(dayIndex, { variant: el.dataset.variant, animate: false });
+    if (el && el.getAttribute('aria-pressed') === 'false') {
+      changeDay(dayIndex, { plan: el.dataset.schedule, variant: el.dataset.variant, animate: false });
       $('routeOptions').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
     }
   });
   $('stops').addEventListener('click', (e) => {
     const el = e.target.closest('[data-locate]');
     if (el) showStopOnMap(el.dataset.locate);
+    openPlacePhoto(e);
   });
-  $('map').addEventListener('click', (e) => {
+  function openPlacePhoto(e) {
     const el = e.target.closest('[data-popup-photo]');
     if (!el) return;
     const idx = gallery.indexOf(places[el.dataset.popupPhoto].photo);
@@ -536,6 +609,46 @@
       updateGallery();
       openPhoto();
     }
+  }
+  function jumpTo(target) {
+    if (!target.matches('button, summary')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: motion(), block: 'start' });
+  }
+  document.querySelectorAll('[data-jump]').forEach((btn) => {
+    btn.onclick = () => jumpTo($(btn.dataset.jump));
+  });
+  $('map').addEventListener('click', (e) => {
+    const link = e.target.closest('[data-read-guide]');
+    if (!link) return openPlacePhoto(e);
+    const reveal = () => {
+      const row = $('stops').querySelector(`[data-place="${link.dataset.readGuide}"]`);
+      row.querySelector('details').open = true;
+      map.closePopup();
+      jumpTo(row);
+    };
+    if (mapDialog.open) {
+      mapDialog.addEventListener('close', reveal, { once: true });
+      mapDialog.close();
+    } else reveal();
+  });
+  $('stops').addEventListener('toggle', updateGuideToggle, true);
+  $('toggleGuides').onclick = () => {
+    const boxes = guides(), expand = boxes.some((g) => !g.open);
+    boxes.forEach((g) => { g.open = expand; });
+    updateGuideToggle();
+  };
+  $('packItems').addEventListener('change', (e) => {
+    const { key } = e.target.dataset;
+    const value = e.target.checked;
+    checked.set(key, value);
+    try {
+      if (value) localStorage.setItem(key, '1');
+      else localStorage.removeItem(key);
+    } catch {
+      canSave = false;
+    }
+    updateTally();
   });
   $('mapScopes').addEventListener('click', (e) => {
     if (!e.target.dataset.scope) return;
@@ -653,7 +766,7 @@
     dayIndex = start.index;
     planKey = start.plan;
     if (plans[planKey][dayIndex].alternatives?.[start.variant])
-      selections.set(`${planKey}-${dayIndex}`, start.variant);
+      selections.set(plans[planKey][dayIndex], start.variant);
   }
   renderPage();
   if (start)

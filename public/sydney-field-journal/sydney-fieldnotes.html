@@ -3192,6 +3192,163 @@ html[data-offline] .offline-link {
   }
 }
 
+/* Field notes and the checklist */
+.day-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  border-top: 1px dashed var(--edge);
+  margin: 0 0 10px;
+}
+.day-shortcuts button, .text-action, .popup-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  color: var(--green);
+  font: 600 13px var(--sans);
+}
+.day-shortcuts button:hover, .text-action:hover, .popup-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.day-shortcuts span, #packTally {
+  font: 12px var(--mono), var(--sans);
+  color: var(--rust);
+}
+.day-shortcuts .icon { width: 16px; height: 16px; }
+.variant-line > div { max-width: 100%; flex-wrap: wrap; }
+.variant-line button { min-height: 32px; }
+.town-map .map-name { display: none; }
+.town-map .map-scopes button { min-height: 28px; }
+.town-map:not(:has(.wide-route)) .route-tag { visibility: hidden; }
+.station-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #fffaf0;
+  color: #843e24;
+  font: 600 11px var(--sans);
+  border: 1px solid #b16443;
+  border-radius: 4px;
+  box-shadow: 0 1px 6px #743c1e29;
+}
+.station-pin .icon { width: 14px; height: 14px; }
+#itinerary, #packing, #notepad, .stop, #dayTabs { scroll-margin-top: 20px; }
+#itinerary:focus, #packing:focus, #notepad:focus, .stop:focus, #dayTabs:focus { outline: none; }
+.guide-hint { margin-top: 10px; color: var(--soft); font-size: 12px; line-height: 1.65; }
+.popup-actions { display: flex; align-items: center; gap: 14px; }
+.popup-actions button { min-height: 32px; }
+.place-guide {
+  margin-top: 10px;
+  background: #f0f2e8;
+  border: 1px solid #d6ddcf;
+  border-radius: 5px;
+}
+.place-guide summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 13px;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--green);
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.place-guide summary::-webkit-details-marker { display: none; }
+.place-guide summary:hover { color: var(--rust); }
+.place-guide summary .icon { width: 13px; height: 13px; transform: rotate(90deg); }
+.place-guide[open] summary .icon { transform: rotate(-90deg); }
+.place-guide summary small { color: #54665b; font-size: 12px; font-weight: 400; }
+.guide-body {
+  background: #fffef9;
+  padding: 15px;
+  border-radius: 0 0 5px 5px;
+  border-top: 1px dashed #c5cfba;
+}
+.guide-body dl, .guide-body dd { margin: 0; }
+.guide-body dl > div {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+  gap: 4px;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.guide-body dl > div + div { margin-top: 10px; }
+.guide-body dt { color: var(--rust); font-size: 13px; font-weight: 650; }
+.guide-body .note-links { padding-top: 6px; margin-top: 12px; border-top: 1px dotted var(--edge); }
+.guide-photo { width: 100%; display: block; margin: 0 0 15px; position: relative; overflow: hidden; border-radius: 3px; }
+.guide-photo img { display: block; width: 100%; aspect-ratio: 2.5; max-height: 224px; object-fit: cover; }
+.guide-photo span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 35px 12px 10px;
+  font: 12px/1.3 var(--mono);
+  color: white;
+  background: linear-gradient(transparent, #0c2727d9);
+}
+.guide-photo .icon { width: 16px; height: 16px; }
+.guide-photo .icon:last-child, #packTally { margin-left: auto; }
+.pack-card {
+  background: #edf1e6 url("data:image/png;base64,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");
+  border: 1px solid #cdd7c4;
+  border-radius: 2px;
+  padding: 18px 20px 8px;
+  margin-bottom: 24px;
+  box-shadow: 1px 3px 5px #19382b0c;
+}
+.pack-card .sticky-heading, .pack-card h3 { color: var(--green); }
+#packItems label {
+  min-height: 42px;
+  border-bottom: 1px dashed #c1cfbe;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#packItems input { flex: 0 0 auto; margin: 0; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+#packItems input:checked + span { color: var(--soft); text-decoration: line-through; }
+.pack-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.pack-foot small, .pack-foot button { font-size: 12px; color: var(--soft); }
+@media (max-width: 1000px) {
+  .place-guide summary { grid-template-columns: 1fr 13px; }
+  .place-guide summary small { grid-column: 1; }
+  .place-guide summary .icon { grid-row: 1 / span 2; grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .day-shortcuts { gap: 0; justify-content: space-between; }
+  .day-shortcuts button, .plan-select button { font-size: 12px; gap: 4px; }
+  .day-shortcuts .icon { width: 14px; height: 14px; }
+  .day-shortcuts span { font-size: 10px; }
+  .plan-select button { padding: 7px 2px; }
+  .place-guide summary { padding: 10px 12px; }
+  .guide-body { padding: 12px; }
+  .guide-body dl > div { display: block; }
+  .guide-body dt, .guide-body dd { display: inline; }
+  .guide-body dt { margin-right: 9px; }
+  .guide-photo img { aspect-ratio: 1.9; }
+  .guide-photo span { font-size: 10px; }
+  .pack-card { padding: 16px 15px 8px; }
+  .guide-body .note-links a { min-height: 34px; }
+}
+@media (max-width: 370px) {
+  .day-shortcuts button .icon { display: none; }
+}
+
 </style>
     </head>
   <body>
@@ -3369,6 +3526,11 @@ html[data-offline] .offline-link {
           <p class="chapter-intro" id="dayIntro"></p>
         </header>
         <div class="variant-line" id="routeOptions" hidden></div>
+        <nav class="day-shortcuts" aria-label="当页目录">
+          <button data-jump="itinerary"><svg class="icon" aria-hidden="true"><use href="#i-route" /></svg>地点攻略 <span id="stopCount"></span></button>
+          <button data-jump="packing"><svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>出门清单 <span id="packCount"></span></button>
+          <button data-jump="notepad"><svg class="icon" aria-hidden="true"><use href="#i-pen" /></svg>旅途便签</button>
+        </nav>
         <div id="ticketSpot"></div>
         <div class="spread">
           <div class="map-slot" id="mapSlot">
@@ -3427,18 +3589,29 @@ html[data-offline] .offline-link {
               </figcaption>
             </figure>
           </section>
-          <section class="itinerary">
+          <section class="itinerary" id="itinerary" tabindex="-1" aria-label="地点攻略">
             <div class="section-heading">
               <div>
                 <svg class="icon"><use href="#i-route" /></svg>
-                <h3>当日行程</h3>
+                <h3>地点攻略</h3>
               </div>
-              <span id="stopCount"></span>
+              <button id="toggleGuides" class="text-action" aria-controls="stops">全部展开</button>
             </div>
+            <p class="guide-hint">点地名在地图上定位，展开下方的手记看玩法。停留时间为建议，班次按 12 月 3 日查询，出发前请再核对。</p>
             <ol id="stops" class="stops"></ol>
+            <button data-jump="dayTabs" class="text-action">↑ 回到日期与地图</button>
           </section>
           <aside class="side-notes">
-            <section class="sticky">
+            <section class="pack-card" id="packing" tabindex="-1" aria-label="出门清单">
+              <div class="sticky-heading">
+                <svg class="icon" aria-hidden="true"><use href="#i-bag" /></svg>
+                <h3>出门清单</h3>
+                <span id="packTally" aria-live="polite"></span>
+              </div>
+              <div id="packItems"></div>
+              <div class="pack-foot"><small id="packSave"></small><button data-jump="itinerary" class="text-action">回到地点攻略</button></div>
+            </section>
+            <section class="sticky" id="notepad" tabindex="-1" aria-label="旅途便签">
               <div class="sticky-heading">
                 <svg class="icon"><use href="#i-pen" /></svg>
                 <h3>旅途便签</h3>
@@ -3471,7 +3644,7 @@ html[data-offline] .offline-link {
           ><svg class="icon"><use href="#i-book" /></svg>沿途手记 <em>·</em> Sydney, 2026</span
         >
         <div class="footer-actions">
-          <a class="offline-link" href="sydney-fieldnotes.html" download="悉尼旅行手记.html"
+          <a class="offline-link" href="sydney-fieldnotes.html?v=1203b" download="悉尼旅行手记.html"
             ><svg class="icon"><use href="#i-save" /></svg>保存离线版</a
           ><button id="creditsOpen">
             地图与摄影署名<svg class="icon"><use href="#i-chev" /></svg>
@@ -5459,6 +5632,7 @@ window.JOURNAL_WALKS = {
       photo: 'clovelly',
     },
     coogee: { zh: 'Coogee 海滩', en: 'Coogee Beach', ll: [-33.92091, 151.25783], photo: 'coogee' },
+    martin: { zh: 'Martin Place 火车站', en: 'Martin Place · Elizabeth Street', ll: [-33.8678, 151.21121] },
     central: { zh: '悉尼中央车站', en: 'Central Station', ll: [-33.883, 151.2061] },
     blowhole: {
       zh: 'Kiama 灯塔与喷水洞',
@@ -5503,7 +5677,48 @@ window.JOURNAL_WALKS = {
     },
   };
 
+  function trip(label, from, to, date, time) {
+    return [label, 'https://transportnsw.info/trip-planner/plan?from=' + from + '&to=' + to +
+      '&departureDateTime=202612' + date + time];
+  }
   const sources = {
+    onsite: ['会场与海报领取', 'https://neurips.cc/Conferences/2026/Sydney-AtTheConference'],
+    board: ['主会海报上墙规定', 'https://neurips.cc/Conferences/2026/PosterInstructions'],
+    rocks: ['岩石区历史街巷', 'https://therocks.com/see-do-stay/the-rocks-walking-tours'],
+    bondiBus: ['333 公交线路', 'https://transportnsw.info/routes/details/sydney-buses-network/333/30333'],
+    pool: ['Icebergs 泳池开放情况', 'https://icebergs.com.au/pool-conditions/'],
+    marks: ['Marks Park 观景点', 'https://www.waverley.nsw.gov.au/recreation/parks_and_reserves/marks_park'],
+    flags: ['海滩旗帜与标志', 'https://www.beachsafe.org.au/surf-safety/flags-and-signs'],
+    busUpdate: ['378 与 373 公交调整', 'https://transportnsw.info/news/2026/2026-bus-service-changes'],
+    gordons: ['Gordons Bay 海湾', 'https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/beaches/gordons-bay'],
+    gardenGate: ['植物园入口 J', 'https://www.botanicgardens.org.au/gate/j-queen-elizabeth-ii'],
+    hotelWalk: ['步行到 Martin Place', 'https://maps.apple.com/?daddr=Martin+Place+Station,+Sydney+NSW+2000&dirflg=w'],
+    thuMorning: ['10 日上午场与展板号', 'https://neurips.cc/Conferences/2026/Schedule?showParentSession=137649'],
+    thuEvening: ['10 日晚场与展板号', 'https://neurips.cc/Conferences/2026/Schedule?showParentSession=137650'],
+    lunchHours: ['厨房营业时间', 'https://www.thehungrymonkey.com.au/opening-hours'],
+    town: ['Gerringong 小镇', 'https://kiama.com.au/explore/towns-villages/gerringong'],
+    werri: ['Ourie 海水岩池', 'https://kiama.com.au/listings/things-to-do/south-werri-ourie-ocean-pool-gerringong'],
+    kiamaStation: ['步行回 Kiama 站', 'https://maps.apple.com/?daddr=Kiama+Station,+Kiama,+NSW&dirflg=w'],
+    gerringongStation: ['步行回 Gerringong 站', 'https://maps.apple.com/?daddr=Gerringong+Station,+Gerringong,+NSW&dirflg=w'],
+    ferry: ['F9 渡轮线路', 'https://transportnsw.info/routes/details/sydney-ferries-network/f9/090f9'],
+    pay: ['公共交通刷卡指南', 'https://transportnsw.info/tickets-fares/contactless-payments'],
+    doyles: ['Doyles 外带菜单', 'https://www.doyles.com.au/doyles-on-the-wharf-takeaway/take-away-bistro-menu/'],
+    camp: ['Camp Cove 沙滩', 'https://www.woollahra.nsw.gov.au/Recreation/List-of-Parks-Reserves-and-Playgrounds/Camp-Cove-Beach'],
+    hornbyAlert: ['South Head 通行提示', 'https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/south-head-heritage-trail/local-alerts'],
+    park: ['百年公园地图', 'https://www.centennialparklands.com.au/getattachment/Visit/Plan-your-visit/Getting-to-the-Parklands/CP-map-only-v1-web.pdf.aspx'],
+    shows: ['今晚的免费演出', 'https://jollymarket.com.au/shows/'],
+    qvb: ['QVB 建筑与历史', 'https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/queen-victoria-building'],
+    lateTrain: trip('Central 发车', 10101100, 10101386, '10', '1000'),
+    lateTransfer: trip('午后去 Gerringong', 10101386, 10101387, '10', '1530'),
+    lateReturn: trip('傍晚回悉尼', 10101387, 10101100, '10', '1800'),
+    fridayTrain: trip('周五去 Gerringong', 10101100, 10101387, '11', '0700'),
+    fridayTransfer: trip('中午回 Kiama', 10101387, 10101386, '11', '1130'),
+    fridayReturn: trip('Kiama 回悉尼', 10101386, 10101100, '11', '1355'),
+    bus737: ['737 巴士乘车信息', 'https://transportnsw.info/routes/details/kennedy%27s-bus-and-coach/737/58737?date=2026-12-11'],
+    ferryThu: trip('周四去程', 10101103, 10102005, '10', '1200'),
+    ferryThuBack: trip('周四返航', 10102005, 10101103, '10', '1540'),
+    ferryFri: trip('周五去程', 10101103, 10102005, '11', '0945'),
+    ferryFriBack: trip('周五返航', 10102005, 10101103, '11', '1330'),
     dawes: ['Dawes Point 滨水公园', 'https://www.cityofsydney.nsw.gov.au/parks/dawes-point-park'],
     barangaroo: [
       'Barangaroo 滨水步道',
@@ -5592,23 +5807,24 @@ window.JOURNAL_WALKS = {
     'hotel',
     '午后',
     '回酒店休息、取海报和参会证。把去达令港的交通时间算进 16:00 到场的计划。',
-    { title: '回酒店，取海报' },
+    { guide: 'hotelPoster', title: '回酒店，取海报' },
   );
   const posterStop = stop(
     'hall',
     '16:00 到场',
-    '前往 Exhibition Centre 的 Hall 1–4，找到 #S4718。17:00–20:00 展示 PolyVision，结束后就近吃饭休息。',
-    { title: '布展与 PolyVision 展示', fixed: true },
+    '前往 Exhibition Centre 的 Hall 1–4，找到 #S4718。16:30 起贴海报，17:00–20:00 展示 PolyVision，结束后取下海报。',
+    { guide: 'poster', title: '布展与 PolyVision 展示', fixed: true },
   );
   const posterTicket = {
     icon: 'pin',
     label: '海报时间',
     time: '17:00–20:00',
     title: 'PolyVision',
-    text: '16:00 到 ICC 准备　·　Hall 1–4　·　#S4718',
+    text: '16:00 到场 · 16:30 起上墙 · Hall 1–4 · #S4718',
   };
 
   const arrival = {
+    kit: 'arrival',
     short: '初抵悉尼',
     title: '一个人，先去码头走走',
     intro: `${yourArrival.arrivalTime} 落地，放好行李后优先去 Expo。会后在万豪附近的环形码头看看渡轮，去岩石区吃晚饭，远远望一眼歌剧院。`,
@@ -5622,17 +5838,19 @@ window.JOURNAL_WALKS = {
         'airport',
         `${yourArrival.arrivalTime} 落地`,
         `${yourArrival.number} 从广州抵达悉尼。入境、取行李，再进城去酒店。`,
+        { guide: 'land' },
       ),
       stop('hotel', '进城后', '按预订单地址前往万豪放行李，随后优先去 ICC 参加 Expo。', {
-        title: '万豪酒店放行李',
+        guide: 'hotelDrop', title: '万豪酒店放行李',
       }),
       stop('expo', '下午', '到达令港参加 NeurIPS Expo，按到场时间挑一场想听的活动。', {
-        title: 'NeurIPS Expo',
+        guide: 'expoDay', title: 'NeurIPS Expo',
       }),
       stop(
         'quay',
         '会后',
         '在码头西侧看渡轮靠岸，隔着水看见歌剧院的帆尖就好。傍晚或入夜到这里，都有风景。',
+        { guide: 'quayNight' },
       ),
       stop(
         'rocks',
@@ -5665,13 +5883,13 @@ window.JOURNAL_WALKS = {
       'airport',
       '19:45–20:00 到大厅',
       `从 International Airport 站上楼，跟着 Arrivals 到公共到达大厅，在 A、B 两个出口之间的 Meeting Point 等她。她的 ${herArrival.number} 票面落地时间是 ${herArrival.arrivalTime}，取完行李、过海关后再来这里会合。`,
-      { title: 'T1 到达大厅，等她出来' },
+      { guide: 'pickup', title: 'T1 到达大厅，等她出来' },
     ),
     stop(
       'hotel',
       '约 22:00 到店',
       '接到她后，跟着 Taxi 标志去到达层外的出租车候车区，把万豪预订单上的地址给司机。到店时间随出关、排队和路况浮动，晚餐留到见面后决定。',
-      { title: '两个人，一起回万豪' },
+      { guide: 'hotelMeet', title: '两个人，一起回万豪' },
     ),
   ];
   const airportPickupNotes = [
@@ -5687,6 +5905,7 @@ window.JOURNAL_WALKS = {
     ),
   ];
   const cityWalk = {
+    kit: 'pickup',
     short: '沿港与接机',
     party: '白天独行 · 晚上接机',
     title: '散会沿港走，晚上去接她',
@@ -5726,7 +5945,7 @@ window.JOURNAL_WALKS = {
         'rocks',
         '18:45 左右收步',
         '时间宽裕就沿 Barangaroo Reserve 绕向 Walsh Bay，再穿回岩石区。可以先吃点东西，然后往环形码头站走。',
-        { optional: true },
+        { guide: 'rocksPickup', optional: true },
       ),
       stop(
         'quayStation',
@@ -5751,7 +5970,7 @@ window.JOURNAL_WALKS = {
     photos: ['icc', 'darling'],
     stops: [
       stop('expo', '18:50 左右离场', '白天听会，傍晚参加酒会。离场前看一眼 CZ301 的预计抵达时间，再从 ICC 往 Central 站走。', { title: '从 ICC 开幕酒会出发' }),
-      stop('central', '约 19:10–19:20 到站', '从 ICC 步行到 Central 约 20–30 分钟，按所在展厅预留时间。看站内屏幕选经机场的 T8，坐到 International Airport。'),
+      stop('central', '约 19:10–19:20 到站', '从 ICC 步行到 Central 约 20–30 分钟，按所在展厅预留时间。看站内屏幕选经机场的 T8，坐到 International Airport。', { guide: 'centralAirport' }),
       ...airportPickupStops,
     ],
     routes: [walks.iccToCentral, walks.airportRail],
@@ -5764,10 +5983,11 @@ window.JOURNAL_WALKS = {
   };
 
   const bondi = {
+    kit: 'bondi',
     short: 'Bondi 海岸',
     title: '沿着海岸，走到 Coogee',
     intro:
-      '睡饱再出发，第一次一起看悉尼的海。全程从 Bondi 到 Coogee 约 6 公里，边走边拍留 2–3 小时。想轻松些，就在 Bronte 收程。',
+      '睡饱再出发，第一次一起看悉尼的海。从 Bondi 到 Coogee 约 6 公里，散步约 2–3 小时。想下沙滩、拍照和吃饭，留半天。想轻松些，就在 Bronte 收程。',
     region: '悉尼东部海岸',
     focus: ['iceberg', 'tamarama', 'bronte', 'clovelly', 'coogee'],
     photos: ['iceberg', 'tamarama', 'bronte', 'clovelly', 'coogee'],
@@ -5833,6 +6053,7 @@ window.JOURNAL_WALKS = {
     ],
   };
   const posterMorning = {
+    kit: 'poster',
     short: '合影与海报',
     title: '把桥和帆，拍进合照',
     intro:
@@ -5870,81 +6091,118 @@ window.JOURNAL_WALKS = {
       ),
       note(
         '午后留给海报',
-        '拍好合照就近午餐、回酒店休息。出门前带上海报和参会证，16:00 到 Exhibition Centre 找 Hall 1–4 的 #S4718。',
+        '拍好合照就近午餐、回酒店休息。出门前带上海报和参会证，16:00 到 Exhibition Centre 找 #S4718，16:30 起用现场胶条上墙。',
       ),
     ],
-    links: ['photoSpot', 'garden', 'poster', 'venue'],
+    links: ['photoSpot', 'garden', 'poster', 'board', 'venue'],
   };
 
+  const kiamaStation = [-34.67258, 150.85453];
+  const gerringongStation = [-34.74472, 150.81768];
+  const harbourWalk = [
+    'monkey', [-34.66925, 150.85485], [-34.67045, 150.85534], [-34.67156, 150.85545],
+    [-34.67198, 150.85942], [-34.67179, 150.86163], 'blowhole',
+  ];
+  const southRail = ['central', [-34.035, 151.058], [-34.2158, 150.9991], [-34.4258, 150.8874], [-34.5654, 150.8167], kiamaStation];
+  const twoTowns = [kiamaStation, [-34.7043, 150.8319], gerringongStation, 'gerringong', 'headland', 'werri'];
+  const seaWalk = stop('headland', '在草坡停一停', '沿 Tasman Drive 去岬角，先在高处看海湾，再决定要不要下坡。');
+  const headBack = (when, body) => stop('werri', when, body, { optional: true });
   const coast = {
+    kit: 'coast',
     short: '南海岸小镇',
     title: '去南海岸，吹一整天的风',
-    intro:
-      '上午在 Kiama 看灯塔和喷水洞，下午到 Gerringong。把时间留给 Tasman Drive 上的草坡和 Werri Beach 南端。',
+    intro: '两人 08:45 从酒店出发，步行去 Martin Place。先看 Kiama 的灯塔和喷水洞，下午到 Gerringong 的草坡和海滩。',
     region: 'Kiama 与 Gerringong',
     focus: ['blowhole', 'monkey', 'gerringong', 'headland', 'werri'],
-    focusName: '南海岸',
+    focusName: '两镇',
+    overviewStops: ['martin', 'central', 'blowhole', 'gerringong'],
+    areas: { Kiama: ['blowhole', 'monkey'], Gerringong: ['gerringong', 'headland', 'werri'] },
+    stations: { Kiama: kiamaStation, Gerringong: gerringongStation },
     photos: ['kiama', 'werri', 'headland'],
+    links: ['coast', 'blowhole', 'lunch', 'headland', 'planner'],
+  };
+
+  function hotelToCoast(date) {
+    const out = 'coast' + date + 'Out', hop = 'coast' + date + 'Hop', back = 'coast' + date + 'Back';
+    sources[out] = trip('去 Kiama', 200030, 10101386, date, '0910');
+    sources[hop] = trip('去 Gerringong', 10101386, 10101387, date, '1330');
+    sources[back] = trip('回悉尼', 10101387, 10101100, date, '1630');
+    return {
+      ...coast,
+      ticket: {
+        icon: 'train', label: '从酒店出发', time: '08:45', title: 'Martin Place → Kiama',
+        text: '09:21 发车 · 11:39 到 Kiama · 建议 17:33 从 Gerringong 回城',
+      },
+      stops: [
+        stop('martin', '09:21 发车', '两人从酒店步行到 Martin Place。坐南海岸线直达 Kiama，途经 Central 时留在车上。'),
+        stop('blowhole', '11:39 到 Kiama', '先去灯塔看喷水洞。大约 12:30 从港边向 Collins Street 走，给午餐和回站留时间。'),
+        stop('monkey', '约 12:35 午饭', '吃午餐、逛老排屋，争取 13:35 回到 Kiama 站。坐 13:50 往 Bomaderry 的火车，一站到 Gerringong。'),
+        stop('gerringong', '13:58 到站', '步行上坡到 Fern Street，挑一间小店，再往海边走。'),
+        seaWalk,
+        headBack('约 16:35 从海边折返', '走回 Gerringong 站，17:33 发车，经 Kiama 换乘，20:07 到悉尼 Central。'),
+      ],
+      routes: [['martin', ...southRail, ...[...harbourWalk].reverse(), kiamaStation], twoTowns],
+      notes: [
+        note('先存下三段车程', '在 Kiama 有 2 小时 11 分钟。Gerringong 留得更久，适合在草坡慢慢坐。想早回可选 16:31 → 19:04，想多走一会儿可选 18:35 → 21:02。', [out, hop, back]),
+        date === '10'
+          ? note('如果上午要帮人贴海报', '08:45 出门适用于从酒店直接去小镇。先去 ICC 就选上方「先贴海报」改乘晚班。忙到中午可选「两天对调」，周五再去南海岸。', ['board'])
+          : note('睡醒后再决定走多远', '她昨晚刚到。累了可以只逛 Kiama，午饭后在港边坐一会儿，查直达 Central 的回程。', ['planner']),
+      ],
+    };
+  }
+
+  const afterPoster = {
+    ...coast,
+    extraKit: ['参会证、对方海报和展板号，确认谁来撤展'],
+    title: '贴完海报，在 Central 会合',
+    intro: '你先去 ICC，她从酒店去 Central。目标 10:40 前离开会场，两人在车站会合后坐 11:23 的车。比酒店出发的走法晚近两小时到 Kiama。',
+    ticket: {
+      icon: 'train', label: '建议离开 ICC', time: '10:40', title: 'Central → Kiama',
+      text: '11:23 发车 · 13:38 到 Kiama · 18:35 从 Gerringong 回城',
+    },
     stops: [
-      stop(
-        'central',
-        '早上出发',
-        '两个人从 Central 搭 South Coast Line 去 Kiama。出发前查当天班次、站台和回程衔接。',
-      ),
-      stop(
-        'blowhole',
-        '上午',
-        '从 Kiama 站步行约 10 分钟到 Blowhole Point，先看白色灯塔，再到围栏内的观景台等一阵海浪。',
-      ),
-      stop(
-        'monkey',
-        '午饭',
-        '回镇上到 Collins Street 吃午饭。饭后到 Kiama 站，搭往 Gerringong 的南行列车。',
-      ),
-      stop('gerringong', '下午', '车站在镇中心西侧。先走到 Fern Street，留足步行和傍晚返回车站的时间。'),
-      stop(
-        'headland',
-        '午后散步',
-        '从镇中心走到 Tasman Drive，沿开阔的草坡到岬角，看 Werri Beach 的弧线。',
-      ),
-      stop(
-        'werri',
-        '折返前',
-        '下到 Werri Beach 南端的 Ourie Rock Pool 一带，再返回 Gerringong 站，经 Kiama 回悉尼。',
-      ),
+      stop('hall', '上午场建议 09:15 到场', '若是主会第 5 场，先找到展板，09:30 起上墙。10:40 前离开 ICC，给步行、会合和进站留 43 分钟。', { title: 'ICC 帮忙贴海报' }),
+      stop('central', '11:23 发车', '各自前往车站，建议 11:05 左右会合。按站内屏幕找往 Kiama 的南海岸线。'),
+      stop('monkey', '13:38 到 Kiama', '先去 Collins Street 吃饭，赶在厨房午休前点餐。想多看海就选外带。'),
+      stop('blowhole', '约 14:30 看灯塔', '饭后沿港去喷水洞，15:25 左右回到 Kiama 站，坐 15:41 往 Bomaderry 的车。'),
+      stop('gerringong', '15:49 到站', '从车站经 Fern Street 走向海边，下午把时间多留给岬角。'),
+      seaWalk,
+      headBack('约 17:35 从海边折返', '18:35 从 Gerringong 出发，经 Kiama 换车，21:02 到 Central。可以在镇上备点回程吃的。'),
     ],
-    routes: [
-      [
-        'central',
-        [-34.035, 151.058],
-        [-34.2158, 150.9991],
-        [-34.4258, 150.8874],
-        [-34.5654, 150.8167],
-        [-34.67258, 150.85453],
-        'blowhole',
-      ],
-      [
-        'blowhole',
-        'monkey',
-        [-34.67258, 150.85453],
-        [-34.7043, 150.8319],
-        [-34.74472, 150.81768],
-        'gerringong',
-        'headland',
-        'werri',
-      ],
-    ],
+    routes: [['hall', ...southRail, ...harbourWalk, kiamaStation], twoTowns],
     notes: [
-      note(
-        '为何把南海岸放在周五之前',
-        '12 月 11 日 14:50 起，Wollongong 往 Bomaderry 改接驳巴士。15:50 起反方向也改巴士。Kiama 与 Gerringong 都在这段线路上。',
-      ),
-      note(
-        '喷水洞听海况',
-        '东南来风和涌浪更容易让大喷水洞喷起水柱。浪小时，岬角、灯塔和草坡也值得慢慢走。',
-      ),
+      note('10 点贴好，走的是晚班方案', '酒店直出的车 09:21 已经开走。若是 10:00 开始的主会第 5 场，09:30 起可贴。约好由对方讲解、撤展，你们改在 Central 坐 11:23 的车。若要留到 13:00，建议选「两天对调」。', ['thuMorning', 'board']),
+      note('提前或延后怎么走', '如果两人提前到 Central，也可坐 10:23 → 12:37。若赶不上 11:23，下一班 12:23 → 14:37，改成只逛 Kiama 会更轻松。', ['lateTrain', 'lateTransfer', 'lateReturn']),
     ],
-    links: ['planner', 'rail', 'coast', 'blowhole', 'lunch', 'headland'],
+  };
+  const thursdayCoast = {
+    ...hotelToCoast('10'),
+    defaultVariant: '酒店出发',
+    alternatives: { poster: { label: '先贴海报', day: afterPoster } },
+  };
+
+  const fridayCoast = {
+    ...coast,
+    title: '先去草坡，再回 Kiama',
+    intro: '周五先去 Gerringong，把草坡和海景留给上午。中午回 Kiama 吃饭看灯塔，下午坐 14:55 的火车直达悉尼。',
+    ticket: {
+      icon: 'train', label: '建议离开酒店', time: '06:35', title: '先去 Gerringong',
+      text: '07:23 Central 出发 · 14:55 Kiama 返程 · 17:04 到 Central',
+    },
+    extraKit: ['早餐，核对 737 的支付方式'],
+    stops: [
+      stop('central', '07:23 发车', '按环形码头万豪估算，06:35 出门，坐火车去 Central。07:23 坐南海岸线，09:38 抵 Kiama，换 09:52 的车。'),
+      stop('gerringong', '10:00 到站', '先逛 Fern Street，再去 Tasman Drive。车站到海边有坡，随时可以在岬角折返。'),
+      seaWalk,
+      headBack('约 11:25 从海边折返', '12:25 在 Gerringong 站坐 737 巴士，12:45 到 Kiama。出发前向运营方核对付款方式。'),
+      stop('monkey', '约 12:45 午饭', '到 Kiama 后先吃饭，再沿港去灯塔。等位时间长就买外带。'),
+      stop('blowhole', '14:40 前回车站', '从港边去喷水洞。14:55 从 Kiama 发车，17:04 直达 Central。建议 14:15 左右从灯塔折返。'),
+    ],
+    routes: [southRail, twoTowns, [kiamaStation, ...harbourWalk, kiamaStation]],
+    notes: [
+      note('三段车程，先记好返程', '737 线路标注不接受 Opal。想全程坐火车，就在 Gerringong 吃午饭，13:35 乘车回 Kiama，剩约一小时看灯塔，14:55 回悉尼。', ['fridayTrain', 'fridayTransfer', 'bus737', 'fridayReturn']),
+      note('如果错过 14:55 那班车', '北行就是从小镇往悉尼回。周五 15:50 起，北行列车在 Bomaderry 至 Wollongong 这一段由巴士接替，途经 Gerringong 和 Kiama。若傍晚才走，要先坐替代巴士到 Wollongong，再换火车去悉尼。15:50 是整段线路开始调整的时间，各站末班火车要单查。反方向从 14:50 起调整。', ['rail', 'planner']),
+    ],
   };
 
   const watsonsStops = [
@@ -5963,6 +6221,7 @@ window.JOURNAL_WALKS = {
     ),
   ];
   const watsons = {
+    kit: 'ferry',
     short: 'Watsons Bay',
     title: '坐船去看红白灯塔',
     intro: '用半天绕过海崖、沙滩和红白灯塔。午后搭渡轮回城休息，晚上再到岩石区逛圣诞夜市。',
@@ -5990,11 +6249,34 @@ window.JOURNAL_WALKS = {
         '把晚饭留给夜市',
         'Jolly Christmas Night Markets 横跨 The Rocks 和 Circular Quay。12 月 10–20 日每日 16:00–22:30 开放。',
       ),
+      note('两班船之间留半天', '可以坐 10:15 的 F9，10:38 到 Watsons Bay。返程参考 14:15 开船，14:38 回到环形码头。两头都提前 10–15 分钟到码头。', ['ferryFri', 'ferryFriBack']),
     ],
     links: ['planner', 'gap', 'hornby', 'market'],
   };
 
+  const thursdayBay = {
+    ...watsons,
+    short: '海湾与夜市',
+    title: '散会后，坐船去看灯塔',
+    intro: '你上午去 ICC，两人中午在环形码头会合。下午去 Watsons Bay，回城顺路逛夜市。明早去南海岸，今晚早点休息。',
+    extraKit: ['参会证、对方的展板号、场次与海报'],
+    stops: [
+      stop('hall', '按对方场次', '先确认能上墙的时间。贴好后发消息给她，在环形码头的 F9 登船口会合。', { title: 'ICC 帮忙贴海报' }),
+      stop('quay', '12:45 或 13:15 开船', '从 ICC 到码头、会合和找船预留 45–60 分钟。到 Watsons Bay 先吃炸鱼薯条，再出发去海崖。'),
+      ...watsonsStops.slice(1, 4),
+      stop('hornby', '约 15:15 折返', '回到 Camp Cove 后再走回码头，争取 16:00 前到。出发晚就留在沙滩，省下灯塔环线。', { optional: true }),
+      marketStop,
+    ],
+    routes: [['hall', 'quay'], ...watsons.routes],
+    notes: [
+      note('下午有多长', '去程参考 12:45 → 13:08 或 13:15 → 13:38，返程参考 16:15 → 16:38。若在 ICC 留到 13:00 撤展，就查 14:00 以后的船，只逛 The Gap 和 Camp Cove，吃过饭再回城。', ['ferryThu', 'ferryThuBack']),
+      watsons.notes[1],
+      note('明早的车比较早', '周五回程有铁路施工，建议 06:35 从酒店出发。回酒店前买好早餐，核对第二天的三段车程。', ['rail']),
+    ],
+  };
+
   const departure = {
+    kit: 'departure',
     short: '歌剧院与返程',
     title: '走进歌剧院，再道别',
     intro: '11:00 前退房寄存行李。把最后一个白天留在市中心，按余票参加中文导览，在岩石区吃一顿午餐。',
@@ -6012,19 +6294,20 @@ window.JOURNAL_WALKS = {
     },
     stops: [
       stop('hotel', '11:00 前', '办好退房，把行李寄存在酒店。下午取行李和离店的时间先记下来。', {
-        title: '退房，寄存行李',
+        guide: 'hotelCheckout', title: '退房，寄存行李',
         fixed: true,
       }),
       stop(
         'opera',
         '按余票安排',
         '中文导览约 1 小时，出发时间按实际预订。提前 15 分钟到 Lower Concourse 的 Welcome Centre 签到，导览中有台阶。',
-        { title: '歌剧院中文导览' },
+        { guide: 'operaTour', title: '歌剧院中文导览' },
       ),
       stop(
         'rocks',
         '午餐',
         '一起在岩石区吃午餐、看看老街。可以带她回到头两晚自己逛过、觉得值得再去的那一家。',
+        { guide: 'rocksLunch' },
       ),
       stop('qvb', '时间宽裕', '喜欢建筑的话，进 QVB 看中庭、拱廊和彩窗。根据导览和去机场的时间取舍。', {
         optional: true,
@@ -6033,7 +6316,7 @@ window.JOURNAL_WALKS = {
         'airport',
         '19:00 抵达目标',
         `先回酒店取行李，17:45–18:00 出发去 T1，目标 19:00 左右到达。你们在 ${returnFlight.departureTime} 一起搭 ${returnFlight.number} 前往广州。`,
-        { fixed: true },
+        { guide: 'flyHome', fixed: true },
       ),
     ],
     routes: [
@@ -6054,6 +6337,7 @@ window.JOURNAL_WALKS = {
   };
 
   const conferenceThursday = {
+    kit: 'meeting',
     short: '全天参会',
     title: '留在达令港，听会',
     intro: '今天留给 NeurIPS。南海岸已挪到 8 日，Bondi 海岸步道留到 11 日。',
@@ -6114,8 +6398,9 @@ window.JOURNAL_WALKS = {
     places,
     sources,
     plans: {
-      main: [arrival, monday, mainBeach, posterMorning, coast, watsons, departure],
-      meeting: [arrival, monday, coast, posterMorning, conferenceThursday, fridayBeach, departure],
+      main: [arrival, monday, mainBeach, posterMorning, thursdayCoast, watsons, departure],
+      swap: [arrival, monday, mainBeach, posterMorning, thursdayBay, fridayCoast, departure],
+      meeting: [arrival, monday, hotelToCoast('08'), posterMorning, conferenceThursday, fridayBeach, departure],
     },
     weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
   };
@@ -6125,8 +6410,242 @@ window.JOURNAL_WALKS = {
 <script>
 (() => {
   'use strict';
+
+  function page(title, stay, tips, links = []) {
+    return { title, stay, tips, links };
+  }
+
+  const entries = {
+    land: page('从到达大厅进城', '按通关进度', {
+      出关: '先过护照检查，按 CZ8091 找转盘拿行李，再走海关。提前把酒店地址存成截图，离开大厅前试一下手机网络。',
+      进城: '轻装就跟 Train 标志下楼，在 International Airport 乘 T8，选经 City 的车到 Circular Quay。进出闸用同一张卡或同一部手机，机场站另收进出站费。',
+      省力: '带海报筒和大箱子可直接去到达层外的 Taxi 队列。入住时间还早就先寄存行李，把下午留给 Expo。',
+    }, ['airportTrain', 'airportTaxi']),
+    hotelDrop: page('放下行李，带轻装去会场', '留 15–25 分钟', {
+      前台: '出示预订信息，房间未好先寄包。顺便问清第二人明晚到店如何登记、周六退房后能寄存到几点。',
+      出门: '海报筒放平、避开重物。小包里留证件、会议注册邮件、手机和充电线。出发前再看 Expo 剩余场次和房间号。',
+    }, ['expo']),
+    expoDay: page('先领证，再挑一场演示', '看剩余场次', {
+      找入口: '先打开注册邮件里的领证指引。Convention Centre 位于靠 Cockle Bay 的北端，Exhibition Centre 是相邻的另一栋。拿到参会证后对照当天房间号找厅。',
+      逛会: '落地当天挑一场和视觉、三维生成相关的演示。记下一个想交流的人和一个想试的方法，遇到排队就先去下一场。',
+      返程: '结束后去环形码头西侧，体力有限就乘车回酒店，再步行到港边吃饭。',
+    }, ['expo', 'onsite', 'venue']),
+    expo: page('把听会和散步衔接起来', '按会议日程', {
+      入场: '打开悉尼会场的当天日程，收藏最想听的两场，截下楼层和房间。参会证放在外侧，转场留出走到另一栋楼的时间。',
+      会间: '在手机里写下一个想问的问题。想和报告人交流，就在散场后去前排等一会儿。和现场认识的人交换联系方式前先征得同意。',
+      出门: '沿海港走选 Cockle Bay 一侧的出口。要赶车去 Central，先核对离场时间，再从展馆往 Haymarket 方向走。',
+    }, ['meeting', 'venue']),
+    quayNight: page('找一张下次可以一起拍的夜景', '20–30 分钟', {
+      走法: '从渡轮码头沿水向西，经过当代艺术博物馆（MCA）外的草坪。找能看见对岸歌剧院的长椅，等一班渡轮进港。',
+      取景: '把栈桥或船尾的波纹放进前景。拍夜景时双手靠稳，轻点屏幕上最亮的帆顶，把曝光往下拉一点。',
+      留给两人: '记住座位旁的地标。9 日从港湾另一侧近看帆顶，11 日逛夜市时也可以带她来坐。',
+    }),
+    rocks: page('从石头小巷走到海边', '30–60 分钟', {
+      走法: '从 George Street 转进 Nurses Walk 一带，穿过两侧的砂岩老屋，再回到主街，沿路往 Campbell’s Cove 方向走。',
+      找晚饭: '先看门外菜单和厨房营业时间。挑一家想带她再来的店，拍下门牌和喜欢的那道菜。',
+      短走: '只逛一条巷子也很好。石阶雨后较滑，晚间折返选亮着灯的主街。',
+    }, ['rocks']),
+    rocksPickup: page('在老街吃点东西再去接她', '留 20–30 分钟', {
+      收尾: '从 Walsh Bay 走进岩石区，沿 George Street 往环形码头方向。挑现成的三明治或点心，给路上留一瓶水。',
+      看时间: '18:45 左右看一次 CZ301 动态，往 Alfred Street 的火车站入口走。若还在 Barangaroo，就穿过市区去车站，省掉绕岬角的路。',
+    }, ['airportArrivals']),
+    dawes: page('到桥底听渡轮经过', '20–30 分钟', {
+      找路: '沿 Campbell’s Cove 外侧走向 Park Hyatt，再循公共滨水路到大桥南端。桥身从侧面变成头顶的钢梁时，就是最有意思的一段。',
+      停一停: '先在桥侧拍一道完整桥弧，再站到桥下，用竖幅对齐两排钢梁。听一班火车从头顶经过，看看对岸的灯。',
+      折返: '桥下风大，备一件薄外套。夜里沿来时的滨水路返回岩石区，累了在 Campbell’s Cove 就可以回头。',
+    }, ['dawes']),
+    darling: page('在老桥上换个角度看会场', '15–25 分钟', {
+      起步: '从 ICC 北端走向 Pyrmont Bridge，上桥走到能看见整个 Cockle Bay 的位置。回头找刚才开会的楼和岸边的船。',
+      怎么继续: '想走长线就去桥的市中心一端，沿 King Street Wharf 一侧往北。要回去参加酒会，就原路回 ICC。',
+    }),
+    barangaroo: page('看高楼沿岸变成砂岩台地', '30–60 分钟', {
+      沿水走: '从 King Street Wharf 接 Wulugul Walk。经过餐馆与渡轮码头后，沿水走向 Nawi Cove，看岸边一层层的砂岩。',
+      选一处: '想歇脚就找个临水的座位。想看更高的视角就上 Barangaroo Reserve 的 Stargazer Lawn，回头看高楼，再向 Walsh Bay 走。',
+      赶时间: '提前在地图上看自己离 Circular Quay 站还有多远。时间紧就从市区横穿，留足去机场的时间。',
+    }, ['barangaroo']),
+    quayStation: page('从码头找到机场火车', '车程约 20 分钟', {
+      上车: '渡轮栈桥背后是 Alfred Street，按 Trains 上楼。看屏幕找经 Airport、停 International Airport 的 T8。',
+      下车: '先经过 Domestic Airport，再到 International Airport。跟 Arrivals 指示上楼。进出闸用同一张卡或设备，留意机场站附加费。',
+    }, ['airportTrain', 'airportTimetable']),
+    centralAirport: page('从酒会赶去 T1', '步行预留 20–30 分钟', {
+      找车: '离开 ICC 后走向 Central，进站看电子屏找 T8 经 Airport 的车，核对列出的停站有 International Airport。',
+      到机场: '下车后乘扶梯去 Arrivals，往 A、B 出口中间的 Meeting Point 走。等车时可把会合点的英文发给她。',
+    }, ['airportTrain', 'airportFloor']),
+    pickup: page('在公共到达大厅会合', '按实际到达', {
+      先定位: '到 T1 找 Arrivals 和 Meeting Point 标志，站在 A、B 两个出口中间。拍张会合点标志发给她，比只说「我到机场了」好找。',
+      等她: '20:25 是 CZ301 的票面落地时间。等她取完行李、过完海关再碰面。若手机暂时连不上网，就约好两个人都去同一个标志旁等。',
+      回酒店: '带行李从到达层跟 Taxi 标志走到官方候车区，给司机看订单上的地址。回到酒店约 22:00，随通关和车流调整。',
+    }, ['airportArrivals', 'airportFloor', 'airportTaxi']),
+    hotelMeet: page('让她先安顿下来', '随到随休息', {
+      到店: '留好房号、订单和前台电话，到店按要求登记。若她想吃东西，问前台附近还有哪家厨房开着。',
+      明早: '先充好手机和相机。明天去 Bondi 就睡醒再吃早餐，走累了可以在 Bronte 吃午餐、坐车回城。若改去南海岸，今晚先核对早班火车。',
+    }),
+    iceberg: page('从高处看海浪越过白色池沿', '20–30 分钟', {
+      到起点: '从环形码头坐 333 往 North Bondi，在 Campbell Pde opp South Bondi Beach 下车。沿海滩南端往 Notts Avenue 走，找到 Icebergs 上方的公共步道。',
+      两种画面: '先把泳池直线和整弯沙滩一起拍进去，再往南走一小段，回头等海浪越过池沿。站在公共步道就能看全景。',
+      准备: '按步行游来排，穿抓地的鞋。想进泳池，另查当天开放情况、门票，带泳衣和毛巾。海岸步道继续往 Tamarama。',
+    }, ['bondiBus', 'pool', 'bondi']),
+    tamarama: page('从砂岩岩檐走进小海湾', '15–25 分钟', {
+      看海: '经过 Mackenzies Bay、Marks Park 一带时先回望 Bondi，再向前找藏在两侧岬角间的 Tamarama。站在步道内，低一点取景，把弯曲的砂岩纹理留在前景。',
+      休息: '下到沙滩后方的草地，背风喝水。这里海浪和离岸流强，看海可以留在岸上。下水只选有救生员巡逻的红黄旗之间。',
+      下一站: '从海湾南侧上台阶继续去 Bronte。晒得厉害时，在树荫下补涂防晒再走。',
+    }, ['marks', 'flags']),
+    bronte: page('草坪野餐，顺便决定走多远', '30–60 分钟', {
+      停一停: '买杯咖啡或一份外带午餐，坐在沙滩后方 Bronte Park 的草地。再到南端从岸上看岩池和海浪。',
+      选长短: '想收程就到 Bronte Road 查 378 回市区。想继续，就从南端向 Waverley Cemetery 的海侧步道走，把海留在左手边。',
+      留意: '北侧崖壁曾有落石，通行范围随修复进度变化。跟着围挡绕行，经过崖脚时走开放的通道。',
+    }, ['bronte', 'busUpdate', 'planner']),
+    clovelly: page('看狭长海湾和 Gordons Bay 的小船', '15–30 分钟', {
+      沿途: '走过 Waverley Cemetery 的海侧，在 Clovelly 的混凝土平台上方看两岸夹出的窄水道。走累了可以在海湾里侧坐一会儿。',
+      下一段: '沿南侧继续去 Gordons Bay，留意沙滩上并排的小船和木坡道。再绕过岬角就会看到 Coogee 的长弧形海滩。',
+      留意: '靠水的平台湿滑，浪大时走上方步道。水、帽子和体力都够，再决定是否绕到水边。',
+    }, ['gordons']),
+    coogee: page('从北端回望走过的海岸', '45–75 分钟', {
+      收程: '先在北端高处看整个海湾，再沿步道下到沙滩和草坪。两个人各挑今天最喜欢的一张照片，找出它拍的是哪个海湾。',
+      吃饭: '往 Coogee Bay Road 找咖啡馆或外带店。买好后坐在草坪上，回头看海，记得把食物收好防海鸥。',
+      回城: '在 Arden Street 一带查 373 往 Circular Quay。用当天站牌核对方向，随身留件薄衫给回程车上的冷气。',
+    }, ['busUpdate', 'planner']),
+    opera: page('先看整片帆，再看帆上的瓷砖', '25–35 分钟', {
+      从远到近: '沿环形码头东岸走向歌剧院，在弧形滨水步道拍下第一张双人照。靠近前庭大台阶，再抬头看帆面上亮白和米白瓷砖拼出的折线。',
+      绕一圈: '先走临大桥的西侧，再绕向 Farm Cove 一侧。两个人各拍一张同一片帆，比较背光和顺光的颜色。',
+      下一站: '从东侧顺水边走到 Queen Elizabeth II Gate 进入植物园。外部平台遇到活动围挡时，按现场指示绕行。',
+    }, ['gardenGate', 'photoSpot']),
+    garden: page('沿 Farm Cove 看帆顶一点点变小', '35–50 分钟', {
+      找路: '从歌剧院侧的 Queen Elizabeth II Gate 入园，循 Farm Cove 沿水的弧形步道，朝 Mrs Macquarie’s Point 走。',
+      体验: '过半程挑一张朝水的长椅。用同一焦段拍歌剧院，看看随着脚步移动，大桥怎样慢慢进入背景。想看树木就短暂走进林荫小径。',
+      留意: '在入口图上认好回市区的出口。拍完照还要从岬角走出来，午饭和回酒店取海报都要留时间。',
+    }, ['garden', 'gardenGate']),
+    point: page('找好桥与帆的间距再合影', '20–30 分钟', {
+      找点: 'Mrs Macquarie’s Chair 是石凳。想让大桥和帆顶同框，沿岬角朝 Farm Cove 的西侧找开阔处。左右走几步，挑桥拱和帆顶分开的角度。',
+      合照: '先用手机 1× 横拍一张样片，人站画面侧边，头顶避开桥拱。请路人照着样片连拍几张，一张看镜头，一张两个人对视。',
+      回程: '建议中午开始折返，给走回市区留 30–45 分钟。遇上小雨就缩短停留，把相机擦干后收进袋里。',
+    }, ['photoSpot']),
+    hotelPoster: page('出发去 ICC 前检查海报', '建议 15:10 左右动身', {
+      出门前: '核对 PolyVision 题目、展位 #S4718 和参会证。自带海报就从筒中检查四角，手机里留一份 PDF 和论文链接。',
+      取印件: '如果用的是 NeurIPS 合作打印商 Poster Sessions Online，按取件邮件到 Exhibition Centre 的 Level 2、Registration Desk 4 领取，提前留出排队时间。',
+    }, ['onsite']),
+    poster: page('从找展板到收海报', '16:00–20:00', {
+      找展板: '进 Exhibition Centre，循 Hall 1–4 和区号找 #S4718。16:00 先核对题目、整理海报，想演示的话把视频和页面提前存本机。',
+      上墙: '悉尼主会规定最早在开场前 30 分钟贴。17:00 开始展示，16:30 起用现场提供的 Command 胶条，四角各一条。',
+      展示: '先准备一句话说明问题，再挑一幅结果图讲清方法。交流后随手记下问题和联系方式。20:00 收好海报、清理展位。',
+    }, ['poster', 'board', 'venue']),
+    hall: page('帮人贴海报前先对场次', '按对方的通知', {
+      交接: '请对方发来论文题目、展板号、场次、取件方式和可联系的电话。按他们的号找板，拍下位置和海报全景给对方确认。',
+      贴海报: '10 日悉尼主会第 5 场 10:00–13:00，09:30 起贴。建议 08:25 左右从酒店动身，09:15 到 Hall 1–4。四角各用一条现场提供的 Command 胶条。',
+      核对场次: '第 6 场 17:00 才开始，最早 16:30 贴。若是这场且要你到场，选总览里的「10 日全天参会」。其他活动按各自要求操作。',
+      会合: '准备离开 ICC 时给她发消息，约好车站、入口和见面时间，再核对接下来的车或船。',
+    }, ['thuMorning', 'thuEvening', 'board', 'venue']),
+    martin: page('从万豪步行去坐南海岸直达车', '进站留 15 分钟', {
+      到车站: '按环形码头附近的万豪估算，步行到 Martin Place 约 10–15 分钟。进站跟 Trains 标志，找 South Coast Line 和 Kiama via Wolli Creek。',
+      上车: '09:21 这班目前排在 1 号站台，以电子屏为准。经 Central 继续坐到 Kiama。想看海可选行进方向左侧的窗边，过 Stanwell Park 一带留意海景。',
+    }, ['hotelWalk', 'planner']),
+    central: page('在 Central 找到南海岸线', '进站留 15 分钟', {
+      会合: '提前约在中央车站 Grand Concourse 的列车信息屏附近。先核对 South Coast Line、目的地 Kiama 和发车时间，再一起走去对应站台。',
+      车上: '备水、早餐或小点心。想看海可选行进方向左侧，过 Stanwell Park 一带留意山海。快到站时把下一站的地址和班次截个图。',
+    }, ['planner']),
+    blowhole: page('等一组浪，看水柱从岩缝升起', '含往返约 45–60 分钟', {
+      找路: '从 Kiama 站往海边走，沿港湾去 Blowhole Point。先在灯塔下回望小镇和渔船，再走到大喷水洞的围栏观景区。',
+      看浪: '听到低沉的轰鸣就留意下一组浪。东南风和合适的涌浪更容易让海水喷高，等 10 分钟也许就能拍到一组。浪小时沿岸看玄武岩和白灯塔。',
+      留意: '留在围栏和步道内，给镜头备一块擦水的布。离下一班车近时，在灯塔折返，沿港边回镇上。',
+    }, ['blowhole', 'kiamaStation']),
+    monkey: page('老排屋里吃汉堡，沿港回车站', '留 40–55 分钟', {
+      点餐: '在 Collins Street 的 Terrace Houses 找 5/32 号店。想吃饱就点汉堡，两个人可以分一份薯条。准备赶车先问出餐时间。',
+      顺路逛: '饭后沿老排屋走一小段，看看木廊和小店门面。把回 Kiama 站的步行与进站时间留出来。',
+      晚到: '周四厨房 15:00–17:00 休息。午后才到 Kiama 可先点餐再去灯塔。排队久就外带，或在车站附近买简餐。',
+    }, ['lunch', 'lunchHours', 'kiamaStation']),
+    gerringong: page('从小镇的坡顶往海边走', '车站到主街留 20–30 分钟', {
+      到镇上: 'Gerringong 站在镇中心西侧。出站沿 Belinda Street 往 Fern Street 走，途中有坡。先记下回站路线，再逛主街的面包店和小店。',
+      怎么玩: '买一份点心或咖啡带去海边。沿街找到通往 Tasman Drive 的路，走到视野打开的岬角。时间紧就把这片草坡作为折返点。',
+      算回程: '从 Werri Beach 南端回车站，建议给上坡、步行和候车合计留 45–60 分钟，按出站时自己的步速调整。',
+    }, ['town', 'gerringongStation']),
+    headland: page('在草坡上看整道海湾', '20–35 分钟', {
+      找视角: '从 Fern Street 朝 Tasman Drive 的岬角走，在公共草地上往北看。近处是草坡，下面是 Werri Beach，远处可以看到海岸山丘。',
+      一起拍: '一个人沿坡上的路走，另一个人站在高一点的地方，把草坡、白色浪线和人放在同一张横幅里。坐下来听一会儿风，再决定要不要下到海滩。',
+      折返: '风会把帽子吹走，拍照留在路内侧。地湿、风大或离返程时间近时，从这里原路回镇上。',
+    }, ['headland', 'gerringongStation']),
+    werri: page('在海滩南端听浪打进岩池', '15–25 分钟', {
+      下坡: '从岬角往 Geering Street 一侧下到沙滩南端，找 Ourie Rock Pool。岸上有洗手间和更衣处。可以看海浪越过池边，再沿沙滩走一小段折返。',
+      留意: '按岸上散步来排。岩面易滑，大浪越过池沿时退到高处。坐下休息前先设回站提醒，回去还要爬坡。',
+      回站: '导航目的地选 Gerringong Station。留 45–60 分钟走回车站和候车。沿整片沙滩继续往北会离车站更远。',
+    }, ['werri', 'gerringongStation']),
+    quay: page('把渡轮当作一段港湾游', '提前 10–15 分钟到', {
+      上船: '到 Circular Quay 看电子屏，选目的地 Watsons Bay 的公共渡轮 F9。每人各用一张卡或一部设备，进出闸用同一支付方式。',
+      看风景: '刚离岸往船尾看，歌剧院和大桥会渐渐同时进入视野。风平时在室外坐一段，海风大就换到舱内靠窗，给回程留一个不同的角度。',
+    }, ['ferry', 'pay']),
+    watsons: page('从港内的平静海面走向外海', '码头吃饭留 30 分钟', {
+      上岸: '先拍下返航时刻和码头位置。穿过 Robertson Park，往 Military Road 和 The Gap 走，十来分钟就能从港内走到海崖一侧。',
+      吃什么: 'Doyles on the Wharf 有外带炸鱼薯条。两个人可先点一份，带到公园面向港湾吃，海鸥靠近时盖好盒子。',
+      留意: '下午时间紧就抵达时先吃，再散步。回程提前 10–15 分钟到码头，核对公共 F9 与其他运营商的船票。',
+    }, ['doyles', 'ferry']),
+    gap: page('隔着一座公园看两种海', '15–25 分钟', {
+      看什么: '到 Gap Park 的开放观景台，先听浪撞上砂岩崖壁，再回头看港内平静的帆船。留意附近纪念 Dunbar 沉船的船锚。',
+      找下一站: '回到 Military Road 一侧，按路牌穿街去 Camp Cove，再从沙滩北端接灯塔步道。沿海崖往南会越走越远。',
+      留意: '留在护栏内，风大时收好帽子和手机。拍海崖可以沿步道换角度，脚下站稳再取景。',
+    }, ['gap']),
+    camp: page('在小沙滩看城市天际线', '10–20 分钟', {
+      停一停: '从街巷走到 Camp Cove，转身朝港内看城市和帆船。把细沙、小船和远处高楼一起拍进去，和刚才的海崖照放在一组。',
+      找入口: '沿沙滩走到北端小卖亭附近，按 South Head Heritage Trail 的指示上台阶。去灯塔前补水，核对回码头的时间。',
+    }, ['camp', 'hornby']),
+    hornby: page('绕过岬角，看船驶进悉尼港', '环线 30–60 分钟', {
+      怎么走: '从 Camp Cove 走 South Head Heritage Trail，经过 Lady Bay 上方，到红白相间的 Hornby Lighthouse 外侧。沿环线走回 Camp Cove，再回码头。',
+      看什么: '站在开放步道上找对岸 North Head。看一艘船穿过两座岬角之间的港口，回头用灯塔的红白条纹衬蓝色海面。',
+      留意: 'Lady Bay 是可选裸泳的海滩，镜头朝海，避开游客。修缮区按现场围栏走。从灯塔回码头再候船，建议留 45–60 分钟。',
+    }, ['hornby', 'hornbyAlert']),
+    centennial: page('选一段树荫和池塘慢走', '45–60 分钟，另算交通', {
+      走法: '在公园地图上找 Duck Pond 一带，选一段树荫路绕水走。坐下来观察水鸟，喜欢拍倒影可以蹲低一点，等水面安静下来。',
+      取舍: '这里要单独乘车，适合体力还有余量的下午。过公园车道时留意骑车的人，傍晚仍要回到港边逛夜市。',
+    }, ['park', 'planner']),
+    market: page('分着吃小吃，去公园听现场演出', '60–90 分钟', {
+      逛摊: '从环形码头西侧走进 First Fleet Park，再往岩石区逛木屋摊位。先看一圈，两个人各挑一份咸食或甜食交换着尝。',
+      留个纪念: '找一件小挂饰或一张本地插画明信片，写上今天最喜欢的海湾。想听音乐先看当晚节目，舞台在 First Fleet Park。',
+      留意: '12 月 10–20 日每天 16:00–22:30。人多时约好走散就回公园入口。隔天早起的那一晚，傍晚先逛会更轻松。',
+    }, ['market', 'shows']),
+    hotelCheckout: page('把白天用的东西单独装一袋', '11:00 前办完', {
+      寄存: '带着护照、手机、钱包和导览电子票出门。大件行李、购物袋和海报筒一并交给前台，核对件数，拍下寄存票。',
+      取回: '设好 17:15 回酒店取行李的提醒。出发前复查两个护照、充电器和海报筒，17:45–18:00 从酒店动身。',
+    }),
+    operaTour: page('走进帆顶内部，听建筑与声学的故事', '导览约 60 分钟', {
+      签到: '按电子票场次提前 15 分钟到 Lower Concourse 的 Welcome Centre。随身只带小包，行李箱和海报筒先寄存在酒店。',
+      看什么: '留意从港湾光线走进剧厅时，空间、材料和声音怎样变化。可以问导游帆顶的曲线如何做出来，再和 9 日拍的外观照片对照。',
+      准备: '导览最多走约 2.5 公里、上下约 300 级台阶，穿平底鞋。拍照听导游提示，全程禁录像。场次满了就沿外侧平台走一圈，再去岩石区。',
+    }, ['opera']),
+    rocksLunch: page('带她重走第一晚的小巷', '45–75 分钟', {
+      午餐: '从歌剧院绕回环形码头西侧，带她去第一晚记下的店。吃完选 Nurses Walk 或 Playfair Street 走一小段。',
+      再拍一张: '回到第一晚看渡轮的地方，把原来的夜景构图换成一张白天的合照。想继续看建筑，就沿 George Street 往市中心去 QVB。',
+    }, ['rocks']),
+    qvb: page('沿回廊找大钟、彩窗和圆顶', '30–50 分钟', {
+      走法: '从 George Street 一侧进楼，先在中央穹顶下抬头看彩窗，再上楼沿长廊找两座悬钟。楼梯转角也能看清栏杆的纹样。',
+      拍照: '站在回廊中轴，用竖幅把拱顶和悬钟叠在同一条线上。雨天适合在这里慢慢逛或喝杯咖啡。',
+      返程: '在楼内设好离开提醒，沿 George Street 回环形码头一带，17:15 左右回到酒店取行李。',
+    }, ['qvb']),
+    flyHome: page('先找南航柜台，再看登机口', '目标 19:00 到 T1', {
+      出发: '取齐行李后乘车去 Sydney International Terminal 1。坐火车选 T8 经 Airport，在 International Airport 下车。看 Departures 标志上楼。',
+      值机: '在出发屏查 CZ302 广州的值机区，问清行李是否直挂上海、广州中转如何办理。把行李条和两段登机牌放在一起。',
+      登机: '22:05 是起飞时间，按登机牌上的登机时间和机场屏幕去对应登机口。广州转机和次日抵沪时间见航班票夹。',
+    }, ['airportTrain', 'airport']),
+  };
+
+  const kits = {
+    arrival: ['护照、入境材料与酒店订单', '会议注册邮件和领证信息', '护好海报筒或存好取件邮件', '能上网的手机、银行卡和充电线'],
+    pickup: ['参会证和想听的场次', '把 T1 会合点发给她', '手机充好电，存下万豪地址', '出发前查 CZ301 预计到达时间', '给她带一瓶水和小点心'],
+    bondi: ['抓地的步行鞋、帽子与太阳镜', '防晒霜和两个人的饮水', '泳衣、毛巾和干衣袋（想下水时）', '查看 Bronte 通行提示和海滩旗帜', '每人一张交通卡或可感应的银行卡'],
+    poster: ['相机或手机、充电宝和擦镜布', '海报筒或官方打印取件邮件', '参会证、#S4718 展板号截图', '本地 PDF、演示视频和论文链接', '设 15:10 去 ICC 的提醒'],
+    coast: ['各自的交通卡或银行卡', '截下去程、两镇之间和返程班次', '水、点心和一件挡风的薄外套', '防晒霜、帽子和适合上坡的鞋', '设从海滩折返车站的提醒'],
+    ferry: ['核对 F9 返程与步道开放情况', '各自的交通卡或银行卡', '水、帽子、防晒霜和防滑鞋', '船上挡风的薄外套', '看夜市节目，约好会合点'],
+    meeting: ['参会证、注册邮件和场次截图', '对方的海报、展板号和场次', '核对取件方式和收海报的人', '手机、移动电源和笔记本'],
+    departure: ['两本护照和两段机票信息', '歌剧院导览电子票和平底鞋', '保管寄存票，拍下行李件数', '设 17:15 回酒店取行李的提醒', '取回海报筒、充电器和所有行李'],
+  };
+
+  window.JOURNAL_GUIDE = { entries, kits };
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
   const { places, sources, plans, weekdays, flights } = window.JOURNAL;
   const photos = window.JOURNAL_PHOTOS;
+  const { entries, kits } = window.JOURNAL_GUIDE;
   const $ = (id) => document.getElementById(id);
   const two = (n) => String(n).padStart(2, '0');
   const esc = (value) =>
@@ -6161,7 +6680,7 @@ window.JOURNAL_WALKS = {
     markerById = new Map(),
     pinNumbers = new Map();
   const selections = new Map();
-  const choiceFor = (i = dayIndex, plan = planKey) => selections.get(`${plan}-${i}`) || 'default';
+  const choiceFor = (i = dayIndex, plan = planKey) => selections.get(plans[plan][i]) || 'default';
   function effectiveDay(i, plan = planKey) {
     const day = plans[plan][i];
     return day.alternatives?.[choiceFor(i, plan)]?.day || day;
@@ -6180,6 +6699,7 @@ window.JOURNAL_WALKS = {
     dawes: ['Dawes Point', 'right'],
     hall: ['ICC · 展览中心', 'left'],
     blowhole: ['Kiama', 'right'],
+    gerringong: ['Gerringong', 'left'],
     werri: ['Werri Beach', 'right'],
     watsons: ['Watsons Bay', 'left'],
     hornby: ['Hornby', 'right'],
@@ -6190,13 +6710,13 @@ window.JOURNAL_WALKS = {
   const abs = (id) => places[id].ll;
 
   function stateFromHash() {
-    const found = location.hash.match(/^#day-0?([1-7])(?:\/(meeting))?(?:~([a-z]+))?$/);
+    const found = location.hash.match(/^#day-0?([1-7])(?:\/(meeting|swap))?(?:~([a-z]+))?$/);
     return (
       found && { index: Number(found[1]) - 1, plan: found[2] || 'main', variant: found[3] || 'default' }
     );
   }
   function saveLocation() {
-    const hash = `#day-${two(dayIndex + 1)}${planKey === 'meeting' ? '/meeting' : ''}${choiceFor() === 'default' ? '' : '~' + choiceFor()}`;
+    const hash = `#day-${two(dayIndex + 1)}${planKey === 'main' ? '' : '/' + planKey}${choiceFor() === 'default' ? '' : '~' + choiceFor()}`;
     if (location.hash !== hash) history.pushState(null, '', hash);
   }
   function centerTab(smooth) {
@@ -6229,7 +6749,7 @@ window.JOURNAL_WALKS = {
     if (options.variant) {
       const base = plans[planKey][dayIndex];
       selections.set(
-        `${planKey}-${dayIndex}`,
+        base,
         base.alternatives?.[options.variant] ? options.variant : 'default',
       );
     }
@@ -6305,16 +6825,19 @@ window.JOURNAL_WALKS = {
     });
   }
   function updateMapDetail() {
-    map.getContainer().classList.toggle('wide-route', scope === 'all' && map.getZoom() < 13.5);
+    const condensed = scope === 'all' || current().areas;
+    map.getContainer().classList.toggle('wide-route', !!condensed && map.getZoom() < 13.5);
   }
   function mapStops() {
     return current().stops.filter((s) => places[s.place].ll);
   }
   function scopeButtons() {
     const day = current();
+    $('atlas').classList.toggle('town-map', Boolean(day.areas));
     $('mapScopes').innerHTML = day.focusName
       ? [
           ['local', day.focusName],
+          ...Object.keys(day.areas || {}).map(name => [name, name]),
           ['all', '全程'],
         ]
           .map(
@@ -6327,14 +6850,15 @@ window.JOURNAL_WALKS = {
   function fitMap() {
     if (!map) return;
     const day = current();
-    const ids = scope === 'all' ? mapStops().map((s) => s.place) : day.focus;
+    const ids = scope === 'all' ? mapStops().map((s) => s.place) : day.areas?.[scope] || day.focus;
     const points = ids.map(abs);
+    if (day.stations?.[scope]) points.push(day.stations[scope]);
     if (!points.length) return;
     map.invalidateSize({ animate: false, pan: false });
     const dim = map.getSize();
     const horizontal = dim.x < 420 ? 32 : 55;
     map.fitBounds(L.latLngBounds(points), {
-      paddingTopLeft: [horizontal, 52],
+      paddingTopLeft: [horizontal, day.areas ? 75 : 52],
       paddingBottomRight: [horizontal, 31],
       maxZoom: day.zoomCap || 15.75,
       animate: false,
@@ -6362,6 +6886,11 @@ window.JOURNAL_WALKS = {
   function showStopOnMap(id) {
     const marker = markerById.get(id);
     if (!marker) return;
+    if (current().areas) {
+      scope = Object.entries(current().areas).find(([, ids]) => ids.includes(id))?.[0] || 'all';
+      scopeButtons();
+      fitMap();
+    }
     const b = $('atlas').getBoundingClientRect();
     if (b.top < 0 || b.bottom > innerHeight)
       $('atlas').scrollIntoView({ behavior: motion(), block: 'center' });
@@ -6381,6 +6910,17 @@ window.JOURNAL_WALKS = {
     scopeButtons();
     $('mapRegion').textContent = day.region;
     fitMap();
+    for (const [name, position] of Object.entries(day.stations || {})) {
+      L.marker(position, {
+        title: name + ' 车站 · 步行导航',
+        icon: L.divIcon({
+          className: 'station-pin detail-only',
+          html: icon('train') + '车站',
+          iconSize: [47, 24],
+          iconAnchor: [23, 12],
+        }),
+      }).bindPopup(sourceLink(name.toLowerCase() + 'Station')).addTo(layers);
+    }
     day.routes.forEach((route) => {
       const points = route.map((point) => (typeof point === 'string' ? abs(point) : point));
       L.polyline(points, {
@@ -6430,7 +6970,7 @@ window.JOURNAL_WALKS = {
       const thumb = localPhoto
         ? `<button class="popup-photo" data-popup-photo="${s.place}" aria-label="放大照片，${esc(localPhoto.caption)}"><img src="${esc(localPhoto.src)}" alt="${esc(localPhoto.caption)}"></button>`
         : '';
-      const popup = `<div class="popup-head">${thumb}<div><span class="popup-time">${esc(s.when)}</span><strong>${esc(s.title || p.zh)}</strong></div></div><p>${esc(s.body)}</p><a href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer">在 Apple 地图中导航 ${icon('out')}</a>`;
+      const popup = `<div class="popup-head">${thumb}<div><span class="popup-time">${esc(s.when)}</span><strong>${esc(s.title || p.zh)}</strong></div></div><p>${esc(s.body)}</p><div class="popup-actions"><button data-read-guide="${s.place}">看本站攻略</button><a href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航">导航 ${icon('out')}</a></div>`;
       marker.bindPopup(popup, {
         maxWidth: 228,
         minWidth: 145,
@@ -6441,13 +6981,57 @@ window.JOURNAL_WALKS = {
       markerById.set(s.place, marker);
     });
   }
+  const checked = new Map();
+  let canSave = true;
+  function isPacked(key) {
+    if (!checked.has(key) && canSave) {
+      try {
+        checked.set(key, localStorage.getItem(key) === '1');
+      } catch {
+        canSave = false;
+      }
+    }
+    return checked.get(key);
+  }
+  function updateTally() {
+    const total = $('packItems').children.length;
+    const count = $('packItems').querySelectorAll('input:checked').length;
+    $('packCount').textContent = count + '/' + total;
+    $('packTally').textContent = count === total ? '已备齐 ✓' : count + ' / ' + total;
+    $('packSave').textContent = canSave ? '勾选保存在当前浏览器' : '勾选仅在本次浏览有效';
+  }
+  function renderKit(day) {
+    $('packItems').innerHTML = [...(day.extraKit || []), ...kits[day.kit]].map((item) => {
+      const key = 'sydney-2026-kit-' + (dayIndex + 6) + '-' + item;
+      return `<label><input type="checkbox" data-key="${esc(key)}" ${isPacked(key) ? 'checked' : ''}><span>${esc(item)}</span></label>`;
+    }).join('');
+    updateTally();
+  }
+  function renderGuide(s, open) {
+    const guide = entries[s.guide || s.place];
+    const photo = photos[places[s.place].photo];
+    const tips = Object.entries(guide.tips).map(([label, body]) =>
+      `<div><dt>${esc(label)}</dt><dd>${esc(body)}</dd></div>`).join('');
+    const links = guide.links.length ? `<div class="note-links">${guide.links.map(sourceLink).join('')}</div>` : '';
+    const picture = photo ? `<button class="guide-photo" data-popup-photo="${s.place}" aria-label="放大照片，${esc(photo.caption)}">
+      <img loading="lazy" alt="${esc(photo.caption)}" src="${esc(photo.src)}">
+      <span>${icon('camera')} ${esc(photo.en)} ${icon('expand')}</span></button>` : '';
+    return `<details class="place-guide" ${open ? 'open' : ''}>
+      <summary><span>${esc(guide.title)}</span><small>${esc(guide.stay)}</small>${icon('chev')}</summary>
+      <div class="guide-body">${picture}<dl>${tips}</dl>${links}</div></details>`;
+  }
+  const guides = () => Array.from($('stops').querySelectorAll('.place-guide'));
+  function updateGuideToggle() {
+    $('toggleGuides').textContent = guides().every((g) => g.open) ? '全部收起' : '全部展开';
+  }
   function renderStops() {
     const stops = current().stops;
+    const featured = stops.find((s) => current().focus.includes(s.place) && photos[places[s.place].photo]) || stops[0];
     pinNumbers = new Map();
     stops.forEach((s) => {
       if (places[s.place].ll && !pinNumbers.has(s.place)) pinNumbers.set(s.place, pinNumbers.size + 1);
     });
-    $('stopCount').textContent = `${stops.length} 项安排`;
+    $('stopCount').textContent = `${stops.length} 站`;
     $('stops').innerHTML = stops
       .map((s) => {
         const p = places[s.place];
@@ -6457,9 +7041,25 @@ window.JOURNAL_WALKS = {
         const bullet = n
           ? `<button class="stop-bullet" data-locate="${s.place}" aria-label="${label}">${n}</button>`
           : `<span class="stop-bullet">${icon('bag')}</span>`;
-        return `<li class="stop${s.fixed ? ' fixed' : ''}${s.optional ? ' optional' : ''}" data-place="${s.place}">${bullet}<div class="stop-time">${esc(s.when)}${s.optional ? '<i>备选</i>' : ''}</div><div class="stop-top">${n ? `<button class="stop-place" data-locate="${s.place}" title="${label}">${heading}</button>` : `<span class="stop-place">${heading}</span>`}${n ? `<a class="stop-direction" href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航到${esc(p.zh)}">导航${icon('out')}</a>` : ''}</div><p>${esc(s.body)}</p></li>`;
+        return `<li class="stop${s.fixed ? ' fixed' : ''}${s.optional ? ' optional' : ''}" data-place="${s.place}">${bullet}<div class="stop-time">${esc(s.when)}${s.optional ? '<i>备选</i>' : ''}</div><div class="stop-top">${n ? `<button class="stop-place" data-locate="${s.place}" title="${label}">${heading}</button>` : `<span class="stop-place">${heading}</span>`}${n ? `<a class="stop-direction" href="${esc(goTo(p))}" target="_blank" rel="noopener noreferrer" aria-label="在 Apple 地图中导航到${esc(p.zh)}">导航${icon('out')}</a>` : ''}</div><p>${esc(s.body)}</p>${renderGuide(s, s === featured)}</li>`;
       })
       .join('');
+  }
+  function renderOptions() {
+    const base = plans[planKey][dayIndex];
+    const options = $('routeOptions');
+    let choices = base.alternatives ? [
+      ['default', base.defaultVariant],
+      ...Object.entries(base.alternatives).map(([key, v]) => [key, v.label]),
+    ] : [];
+    if (planKey !== 'meeting' && dayIndex === 4)
+      choices = [['default', '酒店出发', 'main'], ['poster', '先贴海报', 'main'], ['default', '两天对调', 'swap']];
+    if (planKey !== 'meeting' && dayIndex === 5)
+      choices = [['default', '原定 · 海湾', 'main'], ['default', '对调 · 小镇', 'swap']];
+    options.hidden = !choices.length;
+    options.innerHTML = `<span>${icon('route')}今天的走法</span><div>` +
+      choices.map(([key, label, plan = planKey]) =>
+        `<button data-variant="${key}" data-schedule="${plan}" aria-pressed="${planKey === plan && choiceFor() === key}">${esc(label)}</button>`).join('') + '</div>';
   }
   function renderPage() {
     const day = current();
@@ -6467,22 +7067,7 @@ window.JOURNAL_WALKS = {
     makeTabs();
     const solo = dayIndex < 2;
     $('party').innerHTML = icon(solo ? 'solo' : 'duo') + esc(day.party || (solo ? '独自探路' : '两人同行'));
-    const base = plans[planKey][dayIndex];
-    const options = $('routeOptions');
-    options.hidden = !base.alternatives;
-    options.innerHTML = base.alternatives
-      ? `<span>${icon('route')}今天的走法</span><div>` +
-        [
-          ['default', base.defaultVariant],
-          ...Object.entries(base.alternatives).map(([key, v]) => [key, v.label]),
-        ]
-          .map(
-            ([key, label]) =>
-              `<button data-variant="${key}" aria-pressed="${choiceFor() === key}">${esc(label)}</button>`,
-          )
-          .join('') +
-        '</div>'
-      : '';
+    renderOptions();
     $('dayFlag').textContent = `DAY ${two(dayIndex + 1)}`;
     $('dayDate').textContent = `${dateFor(dayIndex)} · ${weekdays[dayIndex]}`;
     $('folioNum').textContent = two(dayIndex + 1);
@@ -6514,6 +7099,8 @@ window.JOURNAL_WALKS = {
     photoIndex = 0;
     updateGallery();
     renderStops();
+    updateGuideToggle();
+    renderKit(day);
     renderMap();
     $('mapDialogTitle').textContent = `${dateFor(dayIndex)} · ${day.region}`;
     document.title = `${dateFor(dayIndex)} · ${day.short} | 悉尼旅行手记`;
@@ -6525,7 +7112,8 @@ window.JOURNAL_WALKS = {
   function renderOverview() {
     $('planSelect').innerHTML = [
       ['main', '原定行程'],
-      ['meeting', '10 日也参会'],
+      ['swap', '10、11 日对调'],
+      ['meeting', '10 日全天参会'],
     ]
       .map(
         ([key, label]) =>
@@ -6535,7 +7123,9 @@ window.JOURNAL_WALKS = {
     $('planExplain').textContent =
       planKey === 'main'
         ? `6 日和 7 日白天独自探路。7 日晚上去 T1 接她，CZ301 于 ${flights.partner.legs[1].arrivalTime} 抵达。8 日一起看海，9 日上午合影，16:00 到 ICC。`
-        : '8 日一起去南海岸，9 日上午仍留给歌剧院合影。10 日参会，11 日白天在 Bondi 和 Watsons Bay 中选一处，晚上逛夜市。';
+        : planKey === 'swap'
+          ? '10 日上午去 ICC，下午坐船去 Watsons Bay，晚上逛夜市。11 日早起去 Gerringong 和 Kiama，赶 14:55 回悉尼的火车。'
+          : '8 日一起去南海岸，9 日上午仍留给歌剧院合影。10 日参会，11 日白天在 Bondi 和 Watsons Bay 中选一处，晚上逛夜市。';
     $('overviewRows').innerHTML = plans[planKey]
       .map((_, i) => {
         const d = effectiveDay(i);
@@ -6643,16 +7233,17 @@ window.JOURNAL_WALKS = {
   });
   $('routeOptions').addEventListener('click', (e) => {
     const el = e.target.closest('[data-variant]');
-    if (el && choiceFor() !== el.dataset.variant) {
-      changeDay(dayIndex, { variant: el.dataset.variant, animate: false });
+    if (el && el.getAttribute('aria-pressed') === 'false') {
+      changeDay(dayIndex, { plan: el.dataset.schedule, variant: el.dataset.variant, animate: false });
       $('routeOptions').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
     }
   });
   $('stops').addEventListener('click', (e) => {
     const el = e.target.closest('[data-locate]');
     if (el) showStopOnMap(el.dataset.locate);
+    openPlacePhoto(e);
   });
-  $('map').addEventListener('click', (e) => {
+  function openPlacePhoto(e) {
     const el = e.target.closest('[data-popup-photo]');
     if (!el) return;
     const idx = gallery.indexOf(places[el.dataset.popupPhoto].photo);
@@ -6661,6 +7252,46 @@ window.JOURNAL_WALKS = {
       updateGallery();
       openPhoto();
     }
+  }
+  function jumpTo(target) {
+    if (!target.matches('button, summary')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: motion(), block: 'start' });
+  }
+  document.querySelectorAll('[data-jump]').forEach((btn) => {
+    btn.onclick = () => jumpTo($(btn.dataset.jump));
+  });
+  $('map').addEventListener('click', (e) => {
+    const link = e.target.closest('[data-read-guide]');
+    if (!link) return openPlacePhoto(e);
+    const reveal = () => {
+      const row = $('stops').querySelector(`[data-place="${link.dataset.readGuide}"]`);
+      row.querySelector('details').open = true;
+      map.closePopup();
+      jumpTo(row);
+    };
+    if (mapDialog.open) {
+      mapDialog.addEventListener('close', reveal, { once: true });
+      mapDialog.close();
+    } else reveal();
+  });
+  $('stops').addEventListener('toggle', updateGuideToggle, true);
+  $('toggleGuides').onclick = () => {
+    const boxes = guides(), expand = boxes.some((g) => !g.open);
+    boxes.forEach((g) => { g.open = expand; });
+    updateGuideToggle();
+  };
+  $('packItems').addEventListener('change', (e) => {
+    const { key } = e.target.dataset;
+    const value = e.target.checked;
+    checked.set(key, value);
+    try {
+      if (value) localStorage.setItem(key, '1');
+      else localStorage.removeItem(key);
+    } catch {
+      canSave = false;
+    }
+    updateTally();
   });
   $('mapScopes').addEventListener('click', (e) => {
     if (!e.target.dataset.scope) return;
@@ -6778,7 +7409,7 @@ window.JOURNAL_WALKS = {
     dayIndex = start.index;
     planKey = start.plan;
     if (plans[planKey][dayIndex].alternatives?.[start.variant])
-      selections.set(`${planKey}-${dayIndex}`, start.variant);
+      selections.set(plans[planKey][dayIndex], start.variant);
   }
   renderPage();
   if (start)

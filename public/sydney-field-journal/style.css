@@ -2514,3 +2514,160 @@ html[data-offline] .offline-link {
     padding-left: 4px;
   }
 }
+
+/* Field notes and the checklist */
+.day-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  border-top: 1px dashed var(--edge);
+  margin: 0 0 10px;
+}
+.day-shortcuts button, .text-action, .popup-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  color: var(--green);
+  font: 600 13px var(--sans);
+}
+.day-shortcuts button:hover, .text-action:hover, .popup-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.day-shortcuts span, #packTally {
+  font: 12px var(--mono), var(--sans);
+  color: var(--rust);
+}
+.day-shortcuts .icon { width: 16px; height: 16px; }
+.variant-line > div { max-width: 100%; flex-wrap: wrap; }
+.variant-line button { min-height: 32px; }
+.town-map .map-name { display: none; }
+.town-map .map-scopes button { min-height: 28px; }
+.town-map:not(:has(.wide-route)) .route-tag { visibility: hidden; }
+.station-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #fffaf0;
+  color: #843e24;
+  font: 600 11px var(--sans);
+  border: 1px solid #b16443;
+  border-radius: 4px;
+  box-shadow: 0 1px 6px #743c1e29;
+}
+.station-pin .icon { width: 14px; height: 14px; }
+#itinerary, #packing, #notepad, .stop, #dayTabs { scroll-margin-top: 20px; }
+#itinerary:focus, #packing:focus, #notepad:focus, .stop:focus, #dayTabs:focus { outline: none; }
+.guide-hint { margin-top: 10px; color: var(--soft); font-size: 12px; line-height: 1.65; }
+.popup-actions { display: flex; align-items: center; gap: 14px; }
+.popup-actions button { min-height: 32px; }
+.place-guide {
+  margin-top: 10px;
+  background: #f0f2e8;
+  border: 1px solid #d6ddcf;
+  border-radius: 5px;
+}
+.place-guide summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 13px;
+  align-items: center;
+  gap: 2px 10px;
+  color: var(--green);
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.place-guide summary::-webkit-details-marker { display: none; }
+.place-guide summary:hover { color: var(--rust); }
+.place-guide summary .icon { width: 13px; height: 13px; transform: rotate(90deg); }
+.place-guide[open] summary .icon { transform: rotate(-90deg); }
+.place-guide summary small { color: #54665b; font-size: 12px; font-weight: 400; }
+.guide-body {
+  background: #fffef9;
+  padding: 15px;
+  border-radius: 0 0 5px 5px;
+  border-top: 1px dashed #c5cfba;
+}
+.guide-body dl, .guide-body dd { margin: 0; }
+.guide-body dl > div {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+  gap: 4px;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.guide-body dl > div + div { margin-top: 10px; }
+.guide-body dt { color: var(--rust); font-size: 13px; font-weight: 650; }
+.guide-body .note-links { padding-top: 6px; margin-top: 12px; border-top: 1px dotted var(--edge); }
+.guide-photo { width: 100%; display: block; margin: 0 0 15px; position: relative; overflow: hidden; border-radius: 3px; }
+.guide-photo img { display: block; width: 100%; aspect-ratio: 2.5; max-height: 224px; object-fit: cover; }
+.guide-photo span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 35px 12px 10px;
+  font: 12px/1.3 var(--mono);
+  color: white;
+  background: linear-gradient(transparent, #0c2727d9);
+}
+.guide-photo .icon { width: 16px; height: 16px; }
+.guide-photo .icon:last-child, #packTally { margin-left: auto; }
+.pack-card {
+  background: #edf1e6 url('assets/ui/grain.png');
+  border: 1px solid #cdd7c4;
+  border-radius: 2px;
+  padding: 18px 20px 8px;
+  margin-bottom: 24px;
+  box-shadow: 1px 3px 5px #19382b0c;
+}
+.pack-card .sticky-heading, .pack-card h3 { color: var(--green); }
+#packItems label {
+  min-height: 42px;
+  border-bottom: 1px dashed #c1cfbe;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#packItems input { flex: 0 0 auto; margin: 0; width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+#packItems input:checked + span { color: var(--soft); text-decoration: line-through; }
+.pack-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.pack-foot small, .pack-foot button { font-size: 12px; color: var(--soft); }
+@media (max-width: 1000px) {
+  .place-guide summary { grid-template-columns: 1fr 13px; }
+  .place-guide summary small { grid-column: 1; }
+  .place-guide summary .icon { grid-row: 1 / span 2; grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .day-shortcuts { gap: 0; justify-content: space-between; }
+  .day-shortcuts button, .plan-select button { font-size: 12px; gap: 4px; }
+  .day-shortcuts .icon { width: 14px; height: 14px; }
+  .day-shortcuts span { font-size: 10px; }
+  .plan-select button { padding: 7px 2px; }
+  .place-guide summary { padding: 10px 12px; }
+  .guide-body { padding: 12px; }
+  .guide-body dl > div { display: block; }
+  .guide-body dt, .guide-body dd { display: inline; }
+  .guide-body dt { margin-right: 9px; }
+  .guide-photo img { aspect-ratio: 1.9; }
+  .guide-photo span { font-size: 10px; }
+  .pack-card { padding: 16px 15px 8px; }
+  .guide-body .note-links a { min-height: 34px; }
+}
+@media (max-width: 370px) {
+  .day-shortcuts button .icon { display: none; }
+}

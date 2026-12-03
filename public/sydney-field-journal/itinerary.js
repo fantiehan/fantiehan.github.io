@@ -104,6 +104,7 @@
       photo: 'clovelly',
     },
     coogee: { zh: 'Coogee 海滩', en: 'Coogee Beach', ll: [-33.92091, 151.25783], photo: 'coogee' },
+    martin: { zh: 'Martin Place 火车站', en: 'Martin Place · Elizabeth Street', ll: [-33.8678, 151.21121] },
     central: { zh: '悉尼中央车站', en: 'Central Station', ll: [-33.883, 151.2061] },
     blowhole: {
       zh: 'Kiama 灯塔与喷水洞',
@@ -148,7 +149,48 @@
     },
   };
 
+  function trip(label, from, to, date, time) {
+    return [label, 'https://transportnsw.info/trip-planner/plan?from=' + from + '&to=' + to +
+      '&departureDateTime=202612' + date + time];
+  }
   const sources = {
+    onsite: ['会场与海报领取', 'https://neurips.cc/Conferences/2026/Sydney-AtTheConference'],
+    board: ['主会海报上墙规定', 'https://neurips.cc/Conferences/2026/PosterInstructions'],
+    rocks: ['岩石区历史街巷', 'https://therocks.com/see-do-stay/the-rocks-walking-tours'],
+    bondiBus: ['333 公交线路', 'https://transportnsw.info/routes/details/sydney-buses-network/333/30333'],
+    pool: ['Icebergs 泳池开放情况', 'https://icebergs.com.au/pool-conditions/'],
+    marks: ['Marks Park 观景点', 'https://www.waverley.nsw.gov.au/recreation/parks_and_reserves/marks_park'],
+    flags: ['海滩旗帜与标志', 'https://www.beachsafe.org.au/surf-safety/flags-and-signs'],
+    busUpdate: ['378 与 373 公交调整', 'https://transportnsw.info/news/2026/2026-bus-service-changes'],
+    gordons: ['Gordons Bay 海湾', 'https://www.randwick.nsw.gov.au/facilities-and-recreation/beaches-and-coast/beaches/gordons-bay'],
+    gardenGate: ['植物园入口 J', 'https://www.botanicgardens.org.au/gate/j-queen-elizabeth-ii'],
+    hotelWalk: ['步行到 Martin Place', 'https://maps.apple.com/?daddr=Martin+Place+Station,+Sydney+NSW+2000&dirflg=w'],
+    thuMorning: ['10 日上午场与展板号', 'https://neurips.cc/Conferences/2026/Schedule?showParentSession=137649'],
+    thuEvening: ['10 日晚场与展板号', 'https://neurips.cc/Conferences/2026/Schedule?showParentSession=137650'],
+    lunchHours: ['厨房营业时间', 'https://www.thehungrymonkey.com.au/opening-hours'],
+    town: ['Gerringong 小镇', 'https://kiama.com.au/explore/towns-villages/gerringong'],
+    werri: ['Ourie 海水岩池', 'https://kiama.com.au/listings/things-to-do/south-werri-ourie-ocean-pool-gerringong'],
+    kiamaStation: ['步行回 Kiama 站', 'https://maps.apple.com/?daddr=Kiama+Station,+Kiama,+NSW&dirflg=w'],
+    gerringongStation: ['步行回 Gerringong 站', 'https://maps.apple.com/?daddr=Gerringong+Station,+Gerringong,+NSW&dirflg=w'],
+    ferry: ['F9 渡轮线路', 'https://transportnsw.info/routes/details/sydney-ferries-network/f9/090f9'],
+    pay: ['公共交通刷卡指南', 'https://transportnsw.info/tickets-fares/contactless-payments'],
+    doyles: ['Doyles 外带菜单', 'https://www.doyles.com.au/doyles-on-the-wharf-takeaway/take-away-bistro-menu/'],
+    camp: ['Camp Cove 沙滩', 'https://www.woollahra.nsw.gov.au/Recreation/List-of-Parks-Reserves-and-Playgrounds/Camp-Cove-Beach'],
+    hornbyAlert: ['South Head 通行提示', 'https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/south-head-heritage-trail/local-alerts'],
+    park: ['百年公园地图', 'https://www.centennialparklands.com.au/getattachment/Visit/Plan-your-visit/Getting-to-the-Parklands/CP-map-only-v1-web.pdf.aspx'],
+    shows: ['今晚的免费演出', 'https://jollymarket.com.au/shows/'],
+    qvb: ['QVB 建筑与历史', 'https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/queen-victoria-building'],
+    lateTrain: trip('Central 发车', 10101100, 10101386, '10', '1000'),
+    lateTransfer: trip('午后去 Gerringong', 10101386, 10101387, '10', '1530'),
+    lateReturn: trip('傍晚回悉尼', 10101387, 10101100, '10', '1800'),
+    fridayTrain: trip('周五去 Gerringong', 10101100, 10101387, '11', '0700'),
+    fridayTransfer: trip('中午回 Kiama', 10101387, 10101386, '11', '1130'),
+    fridayReturn: trip('Kiama 回悉尼', 10101386, 10101100, '11', '1355'),
+    bus737: ['737 巴士乘车信息', 'https://transportnsw.info/routes/details/kennedy%27s-bus-and-coach/737/58737?date=2026-12-11'],
+    ferryThu: trip('周四去程', 10101103, 10102005, '10', '1200'),
+    ferryThuBack: trip('周四返航', 10102005, 10101103, '10', '1540'),
+    ferryFri: trip('周五去程', 10101103, 10102005, '11', '0945'),
+    ferryFriBack: trip('周五返航', 10102005, 10101103, '11', '1330'),
     dawes: ['Dawes Point 滨水公园', 'https://www.cityofsydney.nsw.gov.au/parks/dawes-point-park'],
     barangaroo: [
       'Barangaroo 滨水步道',
@@ -237,23 +279,24 @@
     'hotel',
     '午后',
     '回酒店休息、取海报和参会证。把去达令港的交通时间算进 16:00 到场的计划。',
-    { title: '回酒店，取海报' },
+    { guide: 'hotelPoster', title: '回酒店，取海报' },
   );
   const posterStop = stop(
     'hall',
     '16:00 到场',
-    '前往 Exhibition Centre 的 Hall 1–4，找到 #S4718。17:00–20:00 展示 PolyVision，结束后就近吃饭休息。',
-    { title: '布展与 PolyVision 展示', fixed: true },
+    '前往 Exhibition Centre 的 Hall 1–4，找到 #S4718。16:30 起贴海报，17:00–20:00 展示 PolyVision，结束后取下海报。',
+    { guide: 'poster', title: '布展与 PolyVision 展示', fixed: true },
   );
   const posterTicket = {
     icon: 'pin',
     label: '海报时间',
     time: '17:00–20:00',
     title: 'PolyVision',
-    text: '16:00 到 ICC 准备　·　Hall 1–4　·　#S4718',
+    text: '16:00 到场 · 16:30 起上墙 · Hall 1–4 · #S4718',
   };
 
   const arrival = {
+    kit: 'arrival',
     short: '初抵悉尼',
     title: '一个人，先去码头走走',
     intro: `${yourArrival.arrivalTime} 落地，放好行李后优先去 Expo。会后在万豪附近的环形码头看看渡轮，去岩石区吃晚饭，远远望一眼歌剧院。`,
@@ -267,17 +310,19 @@
         'airport',
         `${yourArrival.arrivalTime} 落地`,
         `${yourArrival.number} 从广州抵达悉尼。入境、取行李，再进城去酒店。`,
+        { guide: 'land' },
       ),
       stop('hotel', '进城后', '按预订单地址前往万豪放行李，随后优先去 ICC 参加 Expo。', {
-        title: '万豪酒店放行李',
+        guide: 'hotelDrop', title: '万豪酒店放行李',
       }),
       stop('expo', '下午', '到达令港参加 NeurIPS Expo，按到场时间挑一场想听的活动。', {
-        title: 'NeurIPS Expo',
+        guide: 'expoDay', title: 'NeurIPS Expo',
       }),
       stop(
         'quay',
         '会后',
         '在码头西侧看渡轮靠岸，隔着水看见歌剧院的帆尖就好。傍晚或入夜到这里，都有风景。',
+        { guide: 'quayNight' },
       ),
       stop(
         'rocks',
@@ -310,13 +355,13 @@
       'airport',
       '19:45–20:00 到大厅',
       `从 International Airport 站上楼，跟着 Arrivals 到公共到达大厅，在 A、B 两个出口之间的 Meeting Point 等她。她的 ${herArrival.number} 票面落地时间是 ${herArrival.arrivalTime}，取完行李、过海关后再来这里会合。`,
-      { title: 'T1 到达大厅，等她出来' },
+      { guide: 'pickup', title: 'T1 到达大厅，等她出来' },
     ),
     stop(
       'hotel',
       '约 22:00 到店',
       '接到她后，跟着 Taxi 标志去到达层外的出租车候车区，把万豪预订单上的地址给司机。到店时间随出关、排队和路况浮动，晚餐留到见面后决定。',
-      { title: '两个人，一起回万豪' },
+      { guide: 'hotelMeet', title: '两个人，一起回万豪' },
     ),
   ];
   const airportPickupNotes = [
@@ -332,6 +377,7 @@
     ),
   ];
   const cityWalk = {
+    kit: 'pickup',
     short: '沿港与接机',
     party: '白天独行 · 晚上接机',
     title: '散会沿港走，晚上去接她',
@@ -371,7 +417,7 @@
         'rocks',
         '18:45 左右收步',
         '时间宽裕就沿 Barangaroo Reserve 绕向 Walsh Bay，再穿回岩石区。可以先吃点东西，然后往环形码头站走。',
-        { optional: true },
+        { guide: 'rocksPickup', optional: true },
       ),
       stop(
         'quayStation',
@@ -396,7 +442,7 @@
     photos: ['icc', 'darling'],
     stops: [
       stop('expo', '18:50 左右离场', '白天听会，傍晚参加酒会。离场前看一眼 CZ301 的预计抵达时间，再从 ICC 往 Central 站走。', { title: '从 ICC 开幕酒会出发' }),
-      stop('central', '约 19:10–19:20 到站', '从 ICC 步行到 Central 约 20–30 分钟，按所在展厅预留时间。看站内屏幕选经机场的 T8，坐到 International Airport。'),
+      stop('central', '约 19:10–19:20 到站', '从 ICC 步行到 Central 约 20–30 分钟，按所在展厅预留时间。看站内屏幕选经机场的 T8，坐到 International Airport。', { guide: 'centralAirport' }),
       ...airportPickupStops,
     ],
     routes: [walks.iccToCentral, walks.airportRail],
@@ -409,10 +455,11 @@
   };
 
   const bondi = {
+    kit: 'bondi',
     short: 'Bondi 海岸',
     title: '沿着海岸，走到 Coogee',
     intro:
-      '睡饱再出发，第一次一起看悉尼的海。全程从 Bondi 到 Coogee 约 6 公里，边走边拍留 2–3 小时。想轻松些，就在 Bronte 收程。',
+      '睡饱再出发，第一次一起看悉尼的海。从 Bondi 到 Coogee 约 6 公里，散步约 2–3 小时。想下沙滩、拍照和吃饭，留半天。想轻松些，就在 Bronte 收程。',
     region: '悉尼东部海岸',
     focus: ['iceberg', 'tamarama', 'bronte', 'clovelly', 'coogee'],
     photos: ['iceberg', 'tamarama', 'bronte', 'clovelly', 'coogee'],
@@ -478,6 +525,7 @@
     ],
   };
   const posterMorning = {
+    kit: 'poster',
     short: '合影与海报',
     title: '把桥和帆，拍进合照',
     intro:
@@ -515,81 +563,118 @@
       ),
       note(
         '午后留给海报',
-        '拍好合照就近午餐、回酒店休息。出门前带上海报和参会证，16:00 到 Exhibition Centre 找 Hall 1–4 的 #S4718。',
+        '拍好合照就近午餐、回酒店休息。出门前带上海报和参会证，16:00 到 Exhibition Centre 找 #S4718，16:30 起用现场胶条上墙。',
       ),
     ],
-    links: ['photoSpot', 'garden', 'poster', 'venue'],
+    links: ['photoSpot', 'garden', 'poster', 'board', 'venue'],
   };
 
+  const kiamaStation = [-34.67258, 150.85453];
+  const gerringongStation = [-34.74472, 150.81768];
+  const harbourWalk = [
+    'monkey', [-34.66925, 150.85485], [-34.67045, 150.85534], [-34.67156, 150.85545],
+    [-34.67198, 150.85942], [-34.67179, 150.86163], 'blowhole',
+  ];
+  const southRail = ['central', [-34.035, 151.058], [-34.2158, 150.9991], [-34.4258, 150.8874], [-34.5654, 150.8167], kiamaStation];
+  const twoTowns = [kiamaStation, [-34.7043, 150.8319], gerringongStation, 'gerringong', 'headland', 'werri'];
+  const seaWalk = stop('headland', '在草坡停一停', '沿 Tasman Drive 去岬角，先在高处看海湾，再决定要不要下坡。');
+  const headBack = (when, body) => stop('werri', when, body, { optional: true });
   const coast = {
+    kit: 'coast',
     short: '南海岸小镇',
     title: '去南海岸，吹一整天的风',
-    intro:
-      '上午在 Kiama 看灯塔和喷水洞，下午到 Gerringong。把时间留给 Tasman Drive 上的草坡和 Werri Beach 南端。',
+    intro: '两人 08:45 从酒店出发，步行去 Martin Place。先看 Kiama 的灯塔和喷水洞，下午到 Gerringong 的草坡和海滩。',
     region: 'Kiama 与 Gerringong',
     focus: ['blowhole', 'monkey', 'gerringong', 'headland', 'werri'],
-    focusName: '南海岸',
+    focusName: '两镇',
+    overviewStops: ['martin', 'central', 'blowhole', 'gerringong'],
+    areas: { Kiama: ['blowhole', 'monkey'], Gerringong: ['gerringong', 'headland', 'werri'] },
+    stations: { Kiama: kiamaStation, Gerringong: gerringongStation },
     photos: ['kiama', 'werri', 'headland'],
+    links: ['coast', 'blowhole', 'lunch', 'headland', 'planner'],
+  };
+
+  function hotelToCoast(date) {
+    const out = 'coast' + date + 'Out', hop = 'coast' + date + 'Hop', back = 'coast' + date + 'Back';
+    sources[out] = trip('去 Kiama', 200030, 10101386, date, '0910');
+    sources[hop] = trip('去 Gerringong', 10101386, 10101387, date, '1330');
+    sources[back] = trip('回悉尼', 10101387, 10101100, date, '1630');
+    return {
+      ...coast,
+      ticket: {
+        icon: 'train', label: '从酒店出发', time: '08:45', title: 'Martin Place → Kiama',
+        text: '09:21 发车 · 11:39 到 Kiama · 建议 17:33 从 Gerringong 回城',
+      },
+      stops: [
+        stop('martin', '09:21 发车', '两人从酒店步行到 Martin Place。坐南海岸线直达 Kiama，途经 Central 时留在车上。'),
+        stop('blowhole', '11:39 到 Kiama', '先去灯塔看喷水洞。大约 12:30 从港边向 Collins Street 走，给午餐和回站留时间。'),
+        stop('monkey', '约 12:35 午饭', '吃午餐、逛老排屋，争取 13:35 回到 Kiama 站。坐 13:50 往 Bomaderry 的火车，一站到 Gerringong。'),
+        stop('gerringong', '13:58 到站', '步行上坡到 Fern Street，挑一间小店，再往海边走。'),
+        seaWalk,
+        headBack('约 16:35 从海边折返', '走回 Gerringong 站，17:33 发车，经 Kiama 换乘，20:07 到悉尼 Central。'),
+      ],
+      routes: [['martin', ...southRail, ...[...harbourWalk].reverse(), kiamaStation], twoTowns],
+      notes: [
+        note('先存下三段车程', '在 Kiama 有 2 小时 11 分钟。Gerringong 留得更久，适合在草坡慢慢坐。想早回可选 16:31 → 19:04，想多走一会儿可选 18:35 → 21:02。', [out, hop, back]),
+        date === '10'
+          ? note('如果上午要帮人贴海报', '08:45 出门适用于从酒店直接去小镇。先去 ICC 就选上方「先贴海报」改乘晚班。忙到中午可选「两天对调」，周五再去南海岸。', ['board'])
+          : note('睡醒后再决定走多远', '她昨晚刚到。累了可以只逛 Kiama，午饭后在港边坐一会儿，查直达 Central 的回程。', ['planner']),
+      ],
+    };
+  }
+
+  const afterPoster = {
+    ...coast,
+    extraKit: ['参会证、对方海报和展板号，确认谁来撤展'],
+    title: '贴完海报，在 Central 会合',
+    intro: '你先去 ICC，她从酒店去 Central。目标 10:40 前离开会场，两人在车站会合后坐 11:23 的车。比酒店出发的走法晚近两小时到 Kiama。',
+    ticket: {
+      icon: 'train', label: '建议离开 ICC', time: '10:40', title: 'Central → Kiama',
+      text: '11:23 发车 · 13:38 到 Kiama · 18:35 从 Gerringong 回城',
+    },
     stops: [
-      stop(
-        'central',
-        '早上出发',
-        '两个人从 Central 搭 South Coast Line 去 Kiama。出发前查当天班次、站台和回程衔接。',
-      ),
-      stop(
-        'blowhole',
-        '上午',
-        '从 Kiama 站步行约 10 分钟到 Blowhole Point，先看白色灯塔，再到围栏内的观景台等一阵海浪。',
-      ),
-      stop(
-        'monkey',
-        '午饭',
-        '回镇上到 Collins Street 吃午饭。饭后到 Kiama 站，搭往 Gerringong 的南行列车。',
-      ),
-      stop('gerringong', '下午', '车站在镇中心西侧。先走到 Fern Street，留足步行和傍晚返回车站的时间。'),
-      stop(
-        'headland',
-        '午后散步',
-        '从镇中心走到 Tasman Drive，沿开阔的草坡到岬角，看 Werri Beach 的弧线。',
-      ),
-      stop(
-        'werri',
-        '折返前',
-        '下到 Werri Beach 南端的 Ourie Rock Pool 一带，再返回 Gerringong 站，经 Kiama 回悉尼。',
-      ),
+      stop('hall', '上午场建议 09:15 到场', '若是主会第 5 场，先找到展板，09:30 起上墙。10:40 前离开 ICC，给步行、会合和进站留 43 分钟。', { title: 'ICC 帮忙贴海报' }),
+      stop('central', '11:23 发车', '各自前往车站，建议 11:05 左右会合。按站内屏幕找往 Kiama 的南海岸线。'),
+      stop('monkey', '13:38 到 Kiama', '先去 Collins Street 吃饭，赶在厨房午休前点餐。想多看海就选外带。'),
+      stop('blowhole', '约 14:30 看灯塔', '饭后沿港去喷水洞，15:25 左右回到 Kiama 站，坐 15:41 往 Bomaderry 的车。'),
+      stop('gerringong', '15:49 到站', '从车站经 Fern Street 走向海边，下午把时间多留给岬角。'),
+      seaWalk,
+      headBack('约 17:35 从海边折返', '18:35 从 Gerringong 出发，经 Kiama 换车，21:02 到 Central。可以在镇上备点回程吃的。'),
     ],
-    routes: [
-      [
-        'central',
-        [-34.035, 151.058],
-        [-34.2158, 150.9991],
-        [-34.4258, 150.8874],
-        [-34.5654, 150.8167],
-        [-34.67258, 150.85453],
-        'blowhole',
-      ],
-      [
-        'blowhole',
-        'monkey',
-        [-34.67258, 150.85453],
-        [-34.7043, 150.8319],
-        [-34.74472, 150.81768],
-        'gerringong',
-        'headland',
-        'werri',
-      ],
-    ],
+    routes: [['hall', ...southRail, ...harbourWalk, kiamaStation], twoTowns],
     notes: [
-      note(
-        '为何把南海岸放在周五之前',
-        '12 月 11 日 14:50 起，Wollongong 往 Bomaderry 改接驳巴士。15:50 起反方向也改巴士。Kiama 与 Gerringong 都在这段线路上。',
-      ),
-      note(
-        '喷水洞听海况',
-        '东南来风和涌浪更容易让大喷水洞喷起水柱。浪小时，岬角、灯塔和草坡也值得慢慢走。',
-      ),
+      note('10 点贴好，走的是晚班方案', '酒店直出的车 09:21 已经开走。若是 10:00 开始的主会第 5 场，09:30 起可贴。约好由对方讲解、撤展，你们改在 Central 坐 11:23 的车。若要留到 13:00，建议选「两天对调」。', ['thuMorning', 'board']),
+      note('提前或延后怎么走', '如果两人提前到 Central，也可坐 10:23 → 12:37。若赶不上 11:23，下一班 12:23 → 14:37，改成只逛 Kiama 会更轻松。', ['lateTrain', 'lateTransfer', 'lateReturn']),
     ],
-    links: ['planner', 'rail', 'coast', 'blowhole', 'lunch', 'headland'],
+  };
+  const thursdayCoast = {
+    ...hotelToCoast('10'),
+    defaultVariant: '酒店出发',
+    alternatives: { poster: { label: '先贴海报', day: afterPoster } },
+  };
+
+  const fridayCoast = {
+    ...coast,
+    title: '先去草坡，再回 Kiama',
+    intro: '周五先去 Gerringong，把草坡和海景留给上午。中午回 Kiama 吃饭看灯塔，下午坐 14:55 的火车直达悉尼。',
+    ticket: {
+      icon: 'train', label: '建议离开酒店', time: '06:35', title: '先去 Gerringong',
+      text: '07:23 Central 出发 · 14:55 Kiama 返程 · 17:04 到 Central',
+    },
+    extraKit: ['早餐，核对 737 的支付方式'],
+    stops: [
+      stop('central', '07:23 发车', '按环形码头万豪估算，06:35 出门，坐火车去 Central。07:23 坐南海岸线，09:38 抵 Kiama，换 09:52 的车。'),
+      stop('gerringong', '10:00 到站', '先逛 Fern Street，再去 Tasman Drive。车站到海边有坡，随时可以在岬角折返。'),
+      seaWalk,
+      headBack('约 11:25 从海边折返', '12:25 在 Gerringong 站坐 737 巴士，12:45 到 Kiama。出发前向运营方核对付款方式。'),
+      stop('monkey', '约 12:45 午饭', '到 Kiama 后先吃饭，再沿港去灯塔。等位时间长就买外带。'),
+      stop('blowhole', '14:40 前回车站', '从港边去喷水洞。14:55 从 Kiama 发车，17:04 直达 Central。建议 14:15 左右从灯塔折返。'),
+    ],
+    routes: [southRail, twoTowns, [kiamaStation, ...harbourWalk, kiamaStation]],
+    notes: [
+      note('三段车程，先记好返程', '737 线路标注不接受 Opal。想全程坐火车，就在 Gerringong 吃午饭，13:35 乘车回 Kiama，剩约一小时看灯塔，14:55 回悉尼。', ['fridayTrain', 'fridayTransfer', 'bus737', 'fridayReturn']),
+      note('如果错过 14:55 那班车', '北行就是从小镇往悉尼回。周五 15:50 起，北行列车在 Bomaderry 至 Wollongong 这一段由巴士接替，途经 Gerringong 和 Kiama。若傍晚才走，要先坐替代巴士到 Wollongong，再换火车去悉尼。15:50 是整段线路开始调整的时间，各站末班火车要单查。反方向从 14:50 起调整。', ['rail', 'planner']),
+    ],
   };
 
   const watsonsStops = [
@@ -608,6 +693,7 @@
     ),
   ];
   const watsons = {
+    kit: 'ferry',
     short: 'Watsons Bay',
     title: '坐船去看红白灯塔',
     intro: '用半天绕过海崖、沙滩和红白灯塔。午后搭渡轮回城休息，晚上再到岩石区逛圣诞夜市。',
@@ -635,11 +721,34 @@
         '把晚饭留给夜市',
         'Jolly Christmas Night Markets 横跨 The Rocks 和 Circular Quay。12 月 10–20 日每日 16:00–22:30 开放。',
       ),
+      note('两班船之间留半天', '可以坐 10:15 的 F9，10:38 到 Watsons Bay。返程参考 14:15 开船，14:38 回到环形码头。两头都提前 10–15 分钟到码头。', ['ferryFri', 'ferryFriBack']),
     ],
     links: ['planner', 'gap', 'hornby', 'market'],
   };
 
+  const thursdayBay = {
+    ...watsons,
+    short: '海湾与夜市',
+    title: '散会后，坐船去看灯塔',
+    intro: '你上午去 ICC，两人中午在环形码头会合。下午去 Watsons Bay，回城顺路逛夜市。明早去南海岸，今晚早点休息。',
+    extraKit: ['参会证、对方的展板号、场次与海报'],
+    stops: [
+      stop('hall', '按对方场次', '先确认能上墙的时间。贴好后发消息给她，在环形码头的 F9 登船口会合。', { title: 'ICC 帮忙贴海报' }),
+      stop('quay', '12:45 或 13:15 开船', '从 ICC 到码头、会合和找船预留 45–60 分钟。到 Watsons Bay 先吃炸鱼薯条，再出发去海崖。'),
+      ...watsonsStops.slice(1, 4),
+      stop('hornby', '约 15:15 折返', '回到 Camp Cove 后再走回码头，争取 16:00 前到。出发晚就留在沙滩，省下灯塔环线。', { optional: true }),
+      marketStop,
+    ],
+    routes: [['hall', 'quay'], ...watsons.routes],
+    notes: [
+      note('下午有多长', '去程参考 12:45 → 13:08 或 13:15 → 13:38，返程参考 16:15 → 16:38。若在 ICC 留到 13:00 撤展，就查 14:00 以后的船，只逛 The Gap 和 Camp Cove，吃过饭再回城。', ['ferryThu', 'ferryThuBack']),
+      watsons.notes[1],
+      note('明早的车比较早', '周五回程有铁路施工，建议 06:35 从酒店出发。回酒店前买好早餐，核对第二天的三段车程。', ['rail']),
+    ],
+  };
+
   const departure = {
+    kit: 'departure',
     short: '歌剧院与返程',
     title: '走进歌剧院，再道别',
     intro: '11:00 前退房寄存行李。把最后一个白天留在市中心，按余票参加中文导览，在岩石区吃一顿午餐。',
@@ -657,19 +766,20 @@
     },
     stops: [
       stop('hotel', '11:00 前', '办好退房，把行李寄存在酒店。下午取行李和离店的时间先记下来。', {
-        title: '退房，寄存行李',
+        guide: 'hotelCheckout', title: '退房，寄存行李',
         fixed: true,
       }),
       stop(
         'opera',
         '按余票安排',
         '中文导览约 1 小时，出发时间按实际预订。提前 15 分钟到 Lower Concourse 的 Welcome Centre 签到，导览中有台阶。',
-        { title: '歌剧院中文导览' },
+        { guide: 'operaTour', title: '歌剧院中文导览' },
       ),
       stop(
         'rocks',
         '午餐',
         '一起在岩石区吃午餐、看看老街。可以带她回到头两晚自己逛过、觉得值得再去的那一家。',
+        { guide: 'rocksLunch' },
       ),
       stop('qvb', '时间宽裕', '喜欢建筑的话，进 QVB 看中庭、拱廊和彩窗。根据导览和去机场的时间取舍。', {
         optional: true,
@@ -678,7 +788,7 @@
         'airport',
         '19:00 抵达目标',
         `先回酒店取行李，17:45–18:00 出发去 T1，目标 19:00 左右到达。你们在 ${returnFlight.departureTime} 一起搭 ${returnFlight.number} 前往广州。`,
-        { fixed: true },
+        { guide: 'flyHome', fixed: true },
       ),
     ],
     routes: [
@@ -699,6 +809,7 @@
   };
 
   const conferenceThursday = {
+    kit: 'meeting',
     short: '全天参会',
     title: '留在达令港，听会',
     intro: '今天留给 NeurIPS。南海岸已挪到 8 日，Bondi 海岸步道留到 11 日。',
@@ -759,8 +870,9 @@
     places,
     sources,
     plans: {
-      main: [arrival, monday, mainBeach, posterMorning, coast, watsons, departure],
-      meeting: [arrival, monday, coast, posterMorning, conferenceThursday, fridayBeach, departure],
+      main: [arrival, monday, mainBeach, posterMorning, thursdayCoast, watsons, departure],
+      swap: [arrival, monday, mainBeach, posterMorning, thursdayBay, fridayCoast, departure],
+      meeting: [arrival, monday, hotelToCoast('08'), posterMorning, conferenceThursday, fridayBeach, departure],
     },
     weekdays: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
   };
