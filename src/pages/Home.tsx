@@ -71,7 +71,7 @@ export default function Home() {
             </li>
             <li>
               <a className="ink-link" href={profile.scholarUrl} target="_blank" rel="noreferrer">
-                Google Scholar
+                {profile.citationsLabel}
               </a>
             </li>
             <li>
