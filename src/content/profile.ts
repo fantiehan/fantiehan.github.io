@@ -5,7 +5,7 @@ export const profile: Profile = {
   headline: "Ph.D. Student / Multimodal LLMs & Visual Generation",
   tagline: "I study how machines understand and generate images and video.",
   interests: "Multimodal LLMs, Visual Generation and Understanding",
-  citationsLabel: "Google Scholar Citations: 400+",
+  citationsLabel: "Google Scholar · 546 citations (Dec 15, 2026)",
   email: "fantiehan@outlook.com",
   scholarUrl: "https://scholar.google.com/citations?user=F11LXvYAAAAJ&hl=zh-CN",
   intro: [
