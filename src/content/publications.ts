@@ -1,5 +1,6 @@
 import type { Publication } from "@/content/types";
 import polyvision from "@/assets/fig/polyvision.webp";
+import liveAssistant from "@/assets/fig/live-assistant.webp";
 import tcaCaptioner from "@/assets/fig/TCA-captioner.webp";
 import romerl from "@/assets/fig/romerl.webp";
 import openvidPlusPlus from "@/assets/fig/openvid-plusplus.webp";
@@ -9,6 +10,7 @@ import openvid from "@/assets/fig/openvid.webp";
 import ultrahr from "@/assets/fig/ultrahr100k.webp";
 import solidSolution from "@/assets/fig/solid-solution.webp";
 import polyvisionPoster from "@/assets/posters/polyvision.webp";
+import liveAssistantPoster from "@/assets/posters/live-assistant.webp";
 import romerlPoster from "@/assets/posters/romerl.webp";
 import tcaCaptionerPoster from "@/assets/posters/tca-captioner.webp";
 import openvidPlusPlusPoster from "@/assets/posters/openvid-plusplus.webp";
@@ -29,6 +31,8 @@ export const publications: Publication[] = [
     contributionTag: "First Author",
     screenshotUrl: polyvision,
     paperUrl: "https://neurips.cc/virtual/2026/loc/sydney/poster/151361",
+    scholarUrl:
+      "https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=F11LXvYAAAAJ&citation_for_view=F11LXvYAAAAJ:Tyk-4Ss8FVUC",
     screenshotPrompt: "PolyVision architecture with the Attentive Router, VisPack, and weighted visual expert outputs",
     poster: {
       archive: "neurips 2026",
@@ -42,6 +46,34 @@ export const publications: Publication[] = [
       derivation:
         "Ochre stitches sharpen the kingfisher's beak, green stitches overlap on the wing, and red knots give the breast its texture. A cobalt thread leads to the shoulder still on the needle. Each part calls for a different stitch, just as PolyVision's Attentive Router selects visual experts for each image patch. VisPack groups the routed tokens by expert while keeping samples separate, and the expert outputs are combined by weight.",
       imageUrl: polyvisionPoster,
+    },
+  },
+  {
+    id: "gao2026liveassistant",
+    title: "Live Assistant: Learning Whether, When, and Whom to Assist in Real-World Live Social Streams",
+    venue: "arXiv",
+    year: 2026,
+    type: "preprint",
+    authors:
+      "Shujian Gao, Jiamei Yan, Yuchen Yang, Penghao Zhou, Qinglei Wang, Tiehan Fan, Yuan Wang, Zuxuan Wu, Yu-gang Jiang",
+    contributionTag: "",
+    screenshotUrl: liveAssistant,
+    paperUrl: "https://arxiv.org/abs/2609.27303",
+    scholarUrl:
+      "https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=F11LXvYAAAAJ&citation_for_view=F11LXvYAAAAJ:zYLM7Y9cAGgC",
+    screenshotPrompt: "Live Assistant observes a cooking livestream, remembers the heat setting and assists viewers or the host",
+    poster: {
+      archive: "arxiv 2026",
+      shortTitle: "Live Assistant",
+      concept: "A flash above. A beat later, the grass replies.",
+      accent: "#a6b722",
+      layout: "alignment-bridge",
+      meta: "preprint / livestream assistance",
+      caption: "Choosing when to help and whom to address in a livestream",
+      theme: "Video understanding",
+      derivation:
+        "Of the fireflies passing overhead, just one gets a reply from the grass. The dark space between the two lights marks the wait. Every ten seconds, Live Assistant decides whether to keep watching, make a private note, or speak. In a cooking stream, it might remind viewers to use medium heat or let the host know people are struggling to keep up.",
+      imageUrl: liveAssistantPoster,
     },
   },
   {
@@ -260,6 +292,7 @@ export const publications: Publication[] = [
 
 export const selectedPublicationIds = [
   "fan2026polyvision",
+  "gao2026liveassistant",
   "yang2026romerl",
   "nan2026openvidplusplus",
   "zhao2026tca",

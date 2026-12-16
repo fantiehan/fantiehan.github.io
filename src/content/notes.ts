@@ -229,6 +229,7 @@ export const notes: Note[] = [
         kind: "plates",
         publicationIds: [
           "fan2026polyvision",
+          "gao2026liveassistant",
           "yang2026romerl",
           "nan2026openvidplusplus",
           "zhao2026tca",
