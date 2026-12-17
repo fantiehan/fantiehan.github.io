@@ -69,10 +69,10 @@ export const publications: Publication[] = [
       accent: "#a6b722",
       layout: "alignment-bridge",
       meta: "multimodal agents / livestream assistance",
-      caption: "Learning whether to help, when to intervene, and whom to address in live social streams",
+      caption: "Selective, real-time help for livestream viewers and hosts",
       theme: "Video understanding",
       derivation:
-        "Of the fireflies passing overhead, just one gets a reply from the grass. The dark space between the two lights marks the wait. Every ten seconds, Live Assistant decides whether to keep watching, make a private note, or speak. In a cooking stream, it might remind viewers to use medium heat or let the host know people are struggling to keep up.",
+        "Among the fireflies overhead, only one draws an answering flash from the grass. Live Assistant follows the video, audio, and chat, staying quiet when no one needs help. In a cooking stream, it might remember that the host said to use medium heat and repeat that detail when a viewer asks. If several viewers say they’re falling behind, it might instead suggest that the host slow down.",
       imageUrl: liveAssistantPoster,
     },
   },
