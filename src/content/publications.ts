@@ -51,9 +51,9 @@ export const publications: Publication[] = [
   {
     id: "gao2026liveassistant",
     title: "Live Assistant: Learning Whether, When, and Whom to Assist in Real-World Live Social Streams",
-    venue: "arXiv",
-    year: 2026,
-    type: "preprint",
+    venue: "ICLR",
+    year: 2027,
+    type: "conference",
     authors:
       "Shujian Gao, Jiamei Yan, Yuchen Yang, Penghao Zhou, Qinglei Wang, Tiehan Fan, Yuan Wang, Zuxuan Wu, Yu-gang Jiang",
     contributionTag: "",
@@ -63,13 +63,13 @@ export const publications: Publication[] = [
       "https://scholar.google.com/citations?view_op=view_citation&hl=zh-CN&user=F11LXvYAAAAJ&citation_for_view=F11LXvYAAAAJ:zYLM7Y9cAGgC",
     screenshotPrompt: "Live Assistant observes a cooking livestream, remembers the heat setting and assists viewers or the host",
     poster: {
-      archive: "arxiv 2026",
+      archive: "iclr 2027",
       shortTitle: "Live Assistant",
       concept: "A flash above. A beat later, the grass replies.",
       accent: "#a6b722",
       layout: "alignment-bridge",
-      meta: "preprint / livestream assistance",
-      caption: "Choosing when to help and whom to address in a livestream",
+      meta: "multimodal agents / livestream assistance",
+      caption: "Learning whether to help, when to intervene, and whom to address in live social streams",
       theme: "Video understanding",
       derivation:
         "Of the fireflies passing overhead, just one gets a reply from the grass. The dark space between the two lights marks the wait. Every ten seconds, Live Assistant decides whether to keep watching, make a private note, or speak. In a cooking stream, it might remind viewers to use medium heat or let the host know people are struggling to keep up.",
