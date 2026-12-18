@@ -1,11 +1,12 @@
 import { useState } from "react";
-import type { NewsItem, NewsKind, Publication } from "@/content/types";
+import type { NewsItem, Publication } from "@/content/types";
 import { publications } from "@/content/publications";
 import { formatDate, scholarUrl } from "@/utils/publication";
 
-function verb(kind: NewsKind, paper: Publication) {
-  if (kind === "preprint") return <>released on arXiv</>;
-  if (kind === "published") return <>published in {paper.venue.replace(/\s*\(.*\)/, "")}</>;
+function verb(item: NewsItem, paper: Publication) {
+  if (item.kind === "downloads") return <>has over {item.milestone} downloads on Hugging&nbsp;Face</>;
+  if (item.kind === "preprint") return <>released on arXiv</>;
+  if (item.kind === "published") return <>published in {paper.venue.replace(/\s*\(.*\)/, "")}</>;
   return <>accepted to {paper.venue} {paper.year}</>;
 }
 
@@ -15,7 +16,7 @@ type Props = {
   initial?: number;
 };
 
-/** A dated ledger of acceptances and releases, newest first. */
+/** A dated ledger of publication and dataset news, newest first. */
 export default function NewsList({ items, initial = 5 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const entries = [...items]
@@ -41,10 +42,15 @@ export default function NewsList({ items, initial = 5 }: Props) {
                 className="mr-2.5 inline-block h-2.5 w-2.5 rounded-full align-[0.08em]"
                 style={{ background: paper.poster.accent }}
               />
-              <a className="ink-link font-medium" href={paper.paperUrl ?? scholarUrl(paper)} target="_blank" rel="noreferrer">
+              <a
+                className="ink-link font-medium"
+                href={item.kind === "downloads" ? item.url : paper.paperUrl ?? scholarUrl(paper)}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {paper.poster.shortTitle}
               </a>{" "}
-              {verb(item.kind, paper)}.
+              {verb(item, paper)}.
             </p>
           </li>
         ))}

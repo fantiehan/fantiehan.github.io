@@ -95,9 +95,9 @@ export default function Home() {
           </Link>
         }
       >
-        <div className="poster-shelf grid gap-x-8 gap-y-14 overflow-x-clip sm:grid-cols-2 lg:grid-cols-3">
+        <div className="poster-shelf -mb-14 grid gap-x-8 overflow-x-clip sm:grid-cols-2 lg:grid-cols-3">
           {selected.map((paper) => (
-            <PublicationCard key={paper.id} item={paper} />
+            <PublicationCard key={paper.id} item={paper} className="mb-14" />
           ))}
         </div>
       </Section>

@@ -1,8 +1,10 @@
 import type { NewsItem } from "@/content/types";
+import { openVidDownloads } from "@/content/publications";
 
-// Dates come from official decision announcements and arXiv submission histories.
+// Use the observation date for downloads and the announcement or submission date for papers.
 // OpenVid++ has no public decision date yet, so it keeps month precision.
 export const news: NewsItem[] = [
+  { kind: "downloads", ...openVidDownloads },
   { date: "2026-12", kind: "accepted", publicationId: "gao2026liveassistant" },
   { date: "2026-09-24", kind: "accepted", publicationId: "fan2026polyvision" },
   { date: "2026-09-23", kind: "preprint", publicationId: "gao2026liveassistant" },

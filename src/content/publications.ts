@@ -1,4 +1,4 @@
-import type { Publication } from "@/content/types";
+import type { DatasetMilestone, Publication } from "@/content/types";
 import polyvision from "@/assets/fig/polyvision.webp";
 import liveAssistant from "@/assets/fig/live-assistant.webp";
 import tcaCaptioner from "@/assets/fig/TCA-captioner.webp";
@@ -19,6 +19,16 @@ import motionsightPoster from "@/assets/posters/motionsight.webp";
 import openvidPoster from "@/assets/posters/openvid.webp";
 import ultrahrPoster from "@/assets/posters/ultrahr.webp";
 import solidSolutionPoster from "@/assets/posters/solid-solution.webp";
+
+// Hugging Face's downloadsAllTime for the original dataset, also referenced by its IJCV extension.
+export const openVidDownloads: DatasetMilestone = {
+  publicationId: "nan2024openvid",
+  name: "OpenVid-1M",
+  url: "https://huggingface.co/datasets/nkp37/OpenVid-1M",
+  date: "2026-12-18",
+  downloads: 1_309_039,
+  milestone: "1.3M",
+};
 
 export const publications: Publication[] = [
   {
@@ -113,6 +123,7 @@ export const publications: Publication[] = [
       "Kepan Nan, Tiehan Fan, Rui Xie, Penghao Zhou, Yilin Zhang, Xiang Li, Jian Yang, Zhenheng Yang, Xiaoming Liu, Ying Tai",
     contributionTag: "Co-First Author",
     screenshotUrl: openvidPlusPlus,
+    dataset: openVidDownloads,
     screenshotPrompt:
       "OpenVid++ text-to-video dataset comparison, expressive motion-aware captions, high-quality video dataset",
     poster: {
@@ -220,6 +231,7 @@ export const publications: Publication[] = [
       "Kepan Nan, Rui Xie, Penghao Zhou, Tiehan Fan, Zhenheng Yang, Zhijie Chen, Xiang Li, Jian Yang, Ying Tai",
     contributionTag: "",
     screenshotUrl: openvid,
+    dataset: openVidDownloads,
     screenshotPrompt:
       "minimal abstract paper figure, dataset overview for text-to-video generation, grid of thumbnails as placeholder, dark modern",
     poster: {

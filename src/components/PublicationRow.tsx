@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Publication } from "@/content/types";
 import { Authors, VenueLine } from "@/components/PublicationCard";
+import DatasetLink from "@/components/DatasetLink";
 import PosterPlate from "@/components/PosterPlate";
 import { scholarUrl } from "@/utils/publication";
 
@@ -20,7 +21,7 @@ export default function PublicationRow({ item }: { item: Publication }) {
           {item.title}
         </h3>
         <Authors authors={item.authors} className="mt-2 max-w-[70ch] text-[16px] leading-[1.55]" />
-        <div className="link-list mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[16px]">
+        <div className="link-list mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[16px]">
           {item.paperUrl ? (
             <a className="ink-link" href={item.paperUrl} target="_blank" rel="noreferrer">
               Paper
@@ -29,6 +30,7 @@ export default function PublicationRow({ item }: { item: Publication }) {
           <a className="ink-link" href={scholarUrl(item)} target="_blank" rel="noreferrer">
             Scholar
           </a>
+          <DatasetLink item={item} />
         </div>
       </div>
     </article>

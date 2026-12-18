@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DatasetLink from "@/components/DatasetLink";
 import PosterPlate from "@/components/PosterPlate";
 import { scholarUrl } from "@/utils/publication";
 import type { Publication } from "@/content/types";
@@ -40,8 +41,8 @@ export function VenueLine({ item, className }: { item: Publication; className?: 
 }
 
 /**
- * A print on the shelf with a caption that is always visible. The card spans two rows of the
- * parent grid (print, caption) so every print in a row stands on the same line.
+ * The print, its margin and the citation each share a grid track with their neighbours.
+ * Only rows with a dataset inscription need extra space beneath the ledge.
  * Hovering anywhere on the card, or tapping the plate on touch screens, reveals the main figure.
  */
 export default function PublicationCard({ item, className }: Props) {
@@ -49,13 +50,17 @@ export default function PublicationCard({ item, className }: Props) {
 
   return (
     <article
-      className={cn("publication-plate row-span-2 grid grid-rows-subgrid gap-y-0", className)}
+      className={cn("publication-plate row-span-3 grid grid-rows-subgrid", className)}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
       <PosterPlate item={item} hovered={hovered} ledge className="self-end" />
 
-      <div className="flex flex-1 flex-col pt-4">
+      <div className="flex min-h-4 items-start justify-end [@media(hover:none)]:min-h-8 [@media(hover:none)]:pl-6">
+        <DatasetLink item={item} className="mb-1.5 text-right" />
+      </div>
+
+      <div className="flex flex-1 flex-col">
         <VenueLine item={item} />
         <h3 className="mt-2 text-pretty text-[19px] font-medium leading-[1.3] text-[var(--ink)]">{item.title}</h3>
         <Authors authors={item.authors} className="mt-2 text-[15px] leading-[1.5]" />

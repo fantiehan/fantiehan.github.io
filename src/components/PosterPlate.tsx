@@ -53,7 +53,7 @@ export default function PosterPlate({ item, hovered, compact = false, ledge = fa
       aria-pressed={showFigure}
       aria-label={showFigure ? `Show ${item.poster.shortTitle} poster` : `Show ${item.poster.shortTitle} main figure`}
       className={cn(
-        "poster-plate flex w-full touch-pan-y flex-col text-left",
+        "poster-plate relative flex w-full touch-pan-y flex-col text-left",
         hovered ? "cursor-default" : "cursor-pointer",
         className,
       )}
@@ -118,7 +118,11 @@ export default function PosterPlate({ item, hovered, compact = false, ledge = fa
       {/* Touch screens have no hover, so mark that the plate has a second side. */}
       <span
         aria-hidden
-        className={cn("hidden [@media(hover:none)]:flex", compact ? "mt-1.5 gap-1" : "mt-2.5 gap-1.5")}
+        className={cn(
+          "hidden [@media(hover:none)]:flex",
+          ledge && "absolute top-full",
+          compact ? "mt-1.5 gap-1" : "mt-2.5 gap-1.5",
+        )}
       >
         {[false, true].map((side) => (
           <span

@@ -25,6 +25,16 @@ export type PublicationPoster = {
   derivation: string;
 };
 
+/** A dated observation of one dataset, shared by the papers that use it. */
+export type DatasetMilestone = {
+  publicationId: string;
+  name: string;
+  url: string;
+  date: string;
+  downloads: number;
+  milestone: string;
+};
+
 export type Publication = {
   id: string;
   title: string;
@@ -37,6 +47,7 @@ export type Publication = {
   screenshotUrl?: string;
   paperUrl?: string;
   scholarUrl?: string;
+  dataset?: DatasetMilestone;
   poster: PublicationPoster;
 };
 
@@ -60,14 +71,14 @@ export type Profile = {
   intro: string[];
 };
 
-export type NewsKind = "accepted" | "preprint" | "published";
-
-export type NewsItem = {
-  /** "YYYY-MM-DD" when the exact day is known, otherwise "YYYY-MM". */
-  date: string;
-  kind: NewsKind;
-  publicationId: string;
-};
+export type NewsItem =
+  | {
+      /** "YYYY-MM-DD" when the exact day is known, otherwise "YYYY-MM". */
+      date: string;
+      kind: "accepted" | "preprint" | "published";
+      publicationId: string;
+    }
+  | ({ kind: "downloads" } & DatasetMilestone);
 
 export type NoteBlock =
   /** `{1}`-style markers in `text` place numbered sidenotes, taken in order from `notes`. */

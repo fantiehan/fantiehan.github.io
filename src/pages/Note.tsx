@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Container from "@/components/Container";
+import DatasetLink from "@/components/DatasetLink";
 import Headpiece from "@/components/Headpiece";
 import MarginVine from "@/components/MarginVine";
 import { notes } from "@/content/notes";
@@ -124,6 +125,7 @@ function Block({ block, firstNote, first }: { block: NoteBlock; firstNote: numbe
           return (
             <figure key={id} className="mb-10 break-inside-avoid">
               <img src={paper.poster.imageUrl} alt={`${paper.poster.shortTitle} poster`} className="plate-print block w-full shadow-print" loading="lazy" />
+              <DatasetLink item={paper} className="ml-auto mt-1.5 text-right" />
               <figcaption className="pt-3.5">
                 <p className="font-type text-[14px] leading-5 text-[var(--ink-soft)]">{paper.poster.theme}</p>
                 <h3 className="mt-1 text-[20px] font-medium leading-[1.3] text-[var(--ink)]">
