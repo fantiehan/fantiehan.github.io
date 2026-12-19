@@ -120,9 +120,10 @@ export const publications: Publication[] = [
     year: 2026,
     type: "journal",
     authors:
-      "Kepan Nan, Tiehan Fan, Rui Xie, Penghao Zhou, Yilin Zhang, Xiang Li, Jian Yang, Zhenheng Yang, Xiaoming Liu, Ying Tai",
+      "Kepan Nan, Tiehan Fan, Rui Xie, Penghao Zhou, Yilin Zhang, Xiang Li, Jian Yang, Zhenheng Yang, Ying Tai",
     contributionTag: "Co-First Author",
     screenshotUrl: openvidPlusPlus,
+    paperUrl: "https://doi.org/10.1007/s11263-026-02989-8",
     dataset: openVidDownloads,
     screenshotPrompt:
       "OpenVid++ text-to-video dataset comparison, expressive motion-aware captions, high-quality video dataset",
@@ -132,7 +133,7 @@ export const publications: Publication[] = [
       concept: "The same swarm, refined again.",
       accent: "#d84a2b",
       layout: "dataset-grid",
-      meta: "forthcoming journal / text-to-video dataset",
+      meta: "published in IJCV / text-to-video dataset",
       caption: "High-quality T2V data with motion-aware captions",
       theme: "Datasets",
       derivation:
