@@ -180,6 +180,7 @@ export const publications: Publication[] = [
       "Tiehan Fan, Kepan Nan, Rui Xie, Penghao Zhou, Zhenheng Yang, Chaoyou Fu, Xiang Li, Jian Yang, Ying Tai",
     contributionTag: "First Author",
     screenshotUrl: instancecap,
+    paperUrl: "https://openaccess.thecvf.com/content/CVPR2025/papers/Fan_InstanceCap_Improving_Text-to-Video_Generation_via_Instance-aware_Structured_Caption_CVPR_2025_paper.pdf",
     screenshotPrompt:
       "minimal abstract paper figure, instance-aware structured captions, text-to-video generation, clean diagram on dark background, crisp typography",
     poster: {
@@ -206,6 +207,7 @@ export const publications: Publication[] = [
       "Yipeng Du, Tiehan Fan, Kepan Nan, Rui Xie, Penghao Zhou, Xiang Li, Jian Yang, Zhenheng Yang, Ying Tai",
     contributionTag: "Co-First Author",
     screenshotUrl: motionsight,
+    paperUrl: "https://proceedings.iclr.cc/paper_files/paper/2026/hash/034d7bfeace2a9a258648b16fc626298-Abstract-Conference.html",
     screenshotPrompt:
       "minimal abstract paper figure, fine-grained motion understanding, multimodal LLM, clean chart and timeline, dark elegant background",
     poster: {
@@ -232,6 +234,7 @@ export const publications: Publication[] = [
       "Kepan Nan, Rui Xie, Penghao Zhou, Tiehan Fan, Zhenheng Yang, Zhijie Chen, Xiang Li, Jian Yang, Ying Tai",
     contributionTag: "",
     screenshotUrl: openvid,
+    paperUrl: "https://proceedings.iclr.cc/paper_files/paper/2025/hash/0396ca5a4c628936609aa819bfbca916-Abstract-Conference.html",
     dataset: openVidDownloads,
     screenshotPrompt:
       "minimal abstract paper figure, dataset overview for text-to-video generation, grid of thumbnails as placeholder, dark modern",
@@ -259,6 +262,7 @@ export const publications: Publication[] = [
       "Chen Zhao, En Ci, Yunzhe Xu, Tiehan Fan, Shanyan Guan, Yanhao Ge, Jian Yang, Ying Tai",
     contributionTag: "",
     screenshotUrl: ultrahr,
+    paperUrl: "https://papers.nips.cc/paper_files/paper/2025/hash/0506ad3d1bcc8398a920db9340f27fe4-Abstract-Conference.html",
     screenshotPrompt:
       "minimal abstract paper figure, ultra-high-resolution image synthesis, dataset scale infographic, dark premium style",
     poster: {
@@ -285,6 +289,7 @@ export const publications: Publication[] = [
     authors: "Tiehan Fan, Jianxin Hou, Jian Hu",
     contributionTag: "First Author",
     screenshotUrl: solidSolution,
+    paperUrl: "https://doi.org/10.3390/met13101641",
     screenshotPrompt:
       "minimal abstract paper figure, materials science machine learning, feature engineering workflow diagram, dark clean",
     poster: {
