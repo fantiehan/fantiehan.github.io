@@ -3,7 +3,7 @@ import type { Profile } from "@/content/types";
 export const profile: Profile = {
   name: "Tiehan Fan",
   headline: "Ph.D. Student / Multimodal LLMs & Visual Generation",
-  tagline: "I study how machines understand and generate images and video.",
+  tagline: "I study how machines make sense of images and videos, then create their own.",
   interests: "Multimodal LLMs, Visual Generation and Understanding",
   citationsLabel: "Google Scholar · 549 citations (Dec 16, 2026)",
   email: "fantiehan@outlook.com",

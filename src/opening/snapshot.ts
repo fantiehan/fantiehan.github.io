@@ -77,8 +77,11 @@ export function draftPage(frame: SheetFrame, size: number, paper: string, ink: s
   let y = 250;
   context.font = `italic 22px ${SERIF}`;
   context.fillStyle = soft;
-  context.fillText(profile.tagline, left, y);
-  y += 56;
+  for (const line of wrap(context, profile.tagline, width - left * 2)) {
+    context.fillText(line, left, y);
+    y += 30.8;
+  }
+  y += 25.2;
   context.font = `18px ${SERIF}`;
   context.fillStyle = ink;
   for (const paragraph of profile.intro) {
@@ -350,7 +353,10 @@ function paintPage(
     const [x, y, w, h] = [line.left, line.top, line.width, line.height].map(parseFloat);
     if (!mask || !w || !h) return;
     const [left, top] = [rect.left + x, rect.top + y];
-    const [tileW, tileH] = (line.maskSize || line.webkitMaskSize).split(" ").map(parseFloat);
+    const [width, height] = (line.maskSize || line.webkitMaskSize).split(" ");
+    // A pencil mark stretches to the result. The long divider rules repeat at a fixed width.
+    const tileW = width === "100%" ? w : parseFloat(width);
+    const tileH = parseFloat(height);
     const [offsetX, offsetY] = (line.maskPosition || line.webkitMaskPosition).split(" ").map(parseFloat);
     const key = `${line.backgroundColor}|${tileW}|${tileH}`;
     const variants = tiles.get(mask) ?? new Map<string, HTMLCanvasElement>();

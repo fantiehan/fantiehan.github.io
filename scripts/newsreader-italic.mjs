@@ -72,7 +72,7 @@ export function typographyHash() {
 export function newsreaderItalic() {
   // Refresh only after checking that all rendered Latin italics use weight 400.
   // node --input-type=module -e 'import {typographyHash} from "./scripts/newsreader-italic.mjs"; console.log(typographyHash())'
-  const reviewed = "a351f49283d4d1656acc74a4379dce291eb90811c2d064430d4dddfc42dcf08d";
+  const reviewed = "3c87c8934f62b111bdb9927a6ce7259fbd8997401e7b475805ede9bb2a55cd05";
   const pinned = verifiedAssets() && typographyHash() === reviewed;
   return {
     define: { __NEWSREADER_ITALIC_WEIGHT__: JSON.stringify(pinned ? "400" : "200 800") },

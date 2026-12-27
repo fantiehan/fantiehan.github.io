@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 24" preserveAspectRatio="none">
+  <!-- Three 8-unit rows, each with a tapered stroke and a little loose graphite. -->
+  <defs>
+    <filter id="pencil" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".84 .93" numOctaves="2" seed="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" xChannelSelector="R" yChannelSelector="G" scale=".95" result="edge"/>
+      <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.25 0 0 0 -.32" result="grain"/>
+      <feComposite in="edge" in2="grain" operator="in"/>
+    </filter>
+    <path id="flecks" fill="none" stroke="black" stroke-width=".48" opacity=".48" d="M3 5.78 C39 4.48 110 5.5 135 3.73 M7 3.92 C31 3.33 32 2.88 61 3.25 M77 3.55 Q123 1.43 134 2.58"/>
+  </defs>
+  <g filter="url(#pencil)">
+    <path d="M.6 4.6 C16 3.2 34 3.6 56 3.2 S99 2.2 115 2.7 Q133 3.1 139.8 2.5 C138 3.65 127 4.3 116 4.35 C97 4.15 84 4.9 65 4.97 S25 5.25 8 5.5 Q2 5.8 .6 4.6 Z"/>
+    <path transform="translate(0 8)" d="M.3 4.1 Q22 3.4 45 3.7 C68 4 89 2.9 106 2.55 Q134 2.3 139.5 3.45 C125 3.6 94 5.3 76 5.35 C48 6 25 5.12 11 5.46 Q4 5.2 .3 4.1 Z"/>
+    <path transform="translate(0 16)" d="M.6 4.5 C17 3.1 27 3.2 53 3.36 Q91 3.55 106 3.15 C125 2.9 132 2.3 139.8 2.8 C129 4.5 115.4 4.6 96 5 Q65 5.35 32 5.04 C13 5 0 6.5 .6 4.5 Z"/>
+    <use href="#flecks"/>
+    <use href="#flecks" y="8"/>
+    <use href="#flecks" y="16"/>
+  </g>
+</svg>

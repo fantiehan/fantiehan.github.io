@@ -3,11 +3,16 @@ import type { NewsItem, Publication } from "@/content/types";
 import { publications } from "@/content/publications";
 import { formatDate, scholarUrl } from "@/utils/publication";
 
-function verb(item: NewsItem, paper: Publication) {
-  if (item.kind === "downloads") return <>has over {item.milestone} downloads on Hugging&nbsp;Face</>;
-  if (item.kind === "preprint") return <>released on arXiv</>;
-  if (item.kind === "published") return <>published in {paper.venue.replace(/\s*\(.*\)/, "")}</>;
-  return <>accepted to {paper.venue} {paper.year}</>;
+// Pencil marks belong to the result, leaving the blue paper title as the link.
+function announcement(item: NewsItem, paper: Publication) {
+  if (item.kind === "preprint") return "released on arXiv";
+  if (item.kind === "downloads") {
+    return <>has over <span className="rule-news">{item.milestone} downloads</span> on Hugging&nbsp;Face</>;
+  }
+  if (item.kind === "published") {
+    return <>published in <span className="rule-news">{paper.venue.replace(/\s*\(.*\)/, "")}</span></>;
+  }
+  return <>accepted to <span className="rule-news">{paper.venue} {paper.year}</span></>;
 }
 
 type Props = {
@@ -50,7 +55,7 @@ export default function NewsList({ items, initial = 5 }: Props) {
               >
                 {paper.poster.shortTitle}
               </a>{" "}
-              {verb(item, paper)}.
+              {announcement(item, paper)}.
             </p>
           </li>
         ))}

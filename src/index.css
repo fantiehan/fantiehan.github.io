@@ -240,6 +240,38 @@ html.dark ::selection {
     filter: brightness(0.86) contrast(0.95);
   }
 
+  /* The three pencil strokes share one inline mask. The opening sheet reads rule-* marks too. */
+  .rule-news {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .rule-news::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: auto -0.1em -4px;
+    height: 8px;
+    background: rgb(163 75 53 / 82%);
+    --pencil: url("./assets/rules/news-pencil.svg?inline");
+    mask: var(--pencil) no-repeat 0 var(--stroke-y, 0px) / 100% 24px;
+    transform: rotate(-0.15deg);
+  }
+
+  .dark .rule-news::after {
+    background: rgb(225 155 124 / 82%);
+  }
+
+  li:nth-child(3n + 2) .rule-news::after {
+    --stroke-y: -8px;
+    transform: rotate(0.3deg);
+  }
+
+  li:nth-child(3n) .rule-news::after {
+    --stroke-y: -16px;
+    transform: rotate(-0.38deg);
+  }
+
   /*
    * Rules are inked by hand rather than ruled: a mask of one long wobbly stroke, laid over the
    * element's edge in the rule colour (the element must be positioned). Neighbouring rules start at different points along the stroke

@@ -47,7 +47,7 @@ export default function Home() {
             <span className="sr-only">{profile.name}</span>
             <Signature ref={signatureRef} />
           </h1>
-          <p className="mt-6 text-[22px] italic leading-[1.4] text-[var(--ink-soft)]">{profile.tagline}</p>
+          <p className="mt-6 text-balance text-[22px] italic leading-[1.4] text-[var(--ink-soft)]">{profile.tagline}</p>
 
           <div className="mt-8 max-w-[64ch] space-y-5 text-[18px] leading-[1.7] text-[var(--ink)]">
             {profile.intro.map((paragraph) => (

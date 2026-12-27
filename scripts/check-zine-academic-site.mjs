@@ -120,6 +120,7 @@ assert(pubs.includes('https://arxiv.org/abs/2607.01667'), 'TCA-Captioner should 
 assert(pubs.includes('citation_for_view=F11LXvYAAAAJ:UeHWp8X0CEIC'), 'TCA-Captioner should preserve the provided Google Scholar citation URL');
 const newsList = read('src/components/NewsList.tsx');
 assert(home.includes('<NewsList') && newsList.includes('news-ledger'), 'Home page should show the dated News ledger');
+assert(newsList.includes('className="rule-news"') && css.includes('.rule-news::after') && css.includes('news-pencil.svg?inline'), 'News results should keep their inline pencil marks');
 assert(!newsList.includes('contributionTag'), 'News entries should not mention first or co-first authorship');
 for (const name of ['InstanceCap', 'MotionSight', 'OpenVid-1M', 'UltraHR-100K', 'TCA-Captioner']) {
   assert(pubs.includes(`shortTitle: "${name}"`), `Short title should use the official paper name ${name}`);
