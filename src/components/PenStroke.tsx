@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -19,7 +19,7 @@ export default function PenStroke({ className, animate = false }: Props) {
       preserveAspectRatio="none"
       className={cn("pointer-events-none block overflow-visible", className)}
     >
-      <motion.path
+      <m.path
         d="M2 8.5 C 38 4.5, 74 10, 118 6.5 S 196 3, 236 6 S 284 9.5, 298 5"
         fill="none"
         stroke="currentColor"

@@ -6,10 +6,23 @@ export type SheetFrame = { side: number; x: number; y: number; density: number }
 const isClear = (colour: string) => colour === "transparent" || /^rgba\(.*[,/]\s*0\)$/.test(colour);
 const urlsIn = (value: string) => [...value.matchAll(/url\("(.+?)"\)/g)].map((match) => match[1]);
 
-function loadImage(src: string) {
+type Artwork = { image?: HTMLImageElement; ready: Promise<void> };
+
+function loadImage(src: string, mask: boolean, onLoad: (asset: Artwork) => void) {
   const image = new Image();
+  // Match CSS mask-image requests so the print can share the browser's existing image.
+  if (mask) image.crossOrigin = "anonymous";
   image.src = src;
-  return image.decode().then(() => image);
+  const asset: Artwork = {
+    ready: image.decode().then(
+      () => {
+        asset.image = image;
+        onLoad(asset);
+      },
+      () => {},
+    ),
+  };
+  return asset;
 }
 
 /**
@@ -21,7 +34,11 @@ function canvasFor(frame: SheetFrame, size: number, paper: string) {
   canvas.width = canvas.height = size;
   canvas.setAttribute("style", "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden");
   document.body.append(canvas);
-  const context = canvas.getContext("2d")!;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    canvas.remove();
+    throw new Error("Could not allocate paper canvas");
+  }
   context.fillStyle = paper;
   context.fillRect(0, 0, size, size);
   const scale = size / frame.side;
@@ -151,7 +168,7 @@ function drawImage(context: CanvasRenderingContext2D, image: HTMLImageElement, r
   context.filter = "none";
 }
 
-async function rasterise(svg: SVGSVGElement) {
+function drawingUrl(svg: SVGSVGElement) {
   const rect = svg.getBoundingClientRect();
   const style = getComputedStyle(svg);
   const clone = svg.cloneNode(true) as SVGSVGElement;
@@ -160,7 +177,7 @@ async function rasterise(svg: SVGSVGElement) {
   const root = getComputedStyle(document.documentElement);
   const variables = ["--paper", "--ink", "--accent"].map((name) => `${name}:${root.getPropertyValue(name)}`).join(";");
   clone.setAttribute("style", `color:${style.color};${variables}`);
-  return loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`);
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
 }
 
 /** One repeat of the paper's grain, as a bitmap at the print's own resolution. */
@@ -172,40 +189,145 @@ function grainTile(image: HTMLImageElement, density: number) {
   return { tile, width: image.naturalWidth, height: image.naturalHeight };
 }
 
-/**
- * Prints the page as it is now laid out, so that at full size the sheet lands exactly on the page
- * beneath it: its text, images, inline drawings, fills, borders, inked rules and paper grain.
- */
-export async function printPage(frame: SheetFrame, size: number, paper: string) {
-  const root = document.getElementById("root")!;
-  const bottom = frame.side - frame.y;
-  const inView = (element: Element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 1 && rect.bottom > -frame.y && rect.top < bottom;
+const skip = ".signature-ink, .scroll-pencil, .sr-only, [data-sheet-skip]";
+const ruled = '[class*="rule-"], .rule-rows tr';
+const pseudoLines = (element: Element) => ["::before", "::after"].map((pseudo) => getComputedStyle(element, pseudo)).filter((line) => line.content !== "none" && line.display !== "none");
+const maskStyle = (line: CSSStyleDeclaration) => line.maskImage || line.webkitMaskImage;
+const fontName = (name: string) => name.trim().replace(/["']/g, "");
+
+function inView(element: Element, top: number, bottom: number) {
+  const rect = element.getBoundingClientRect();
+  if (rect.width <= 1 || rect.bottom <= top || rect.top >= bottom || element.closest(skip)) return false;
+  // In particular, a poster's hidden back occupies the same rectangle as its front.
+  for (let parent: Element | null = element; parent; parent = parent.parentElement) {
+    const style = getComputedStyle(parent);
+    if (style.visibility === "hidden" || parseFloat(style.opacity) < 0.01) return false;
+  }
+  return true;
+}
+
+/** Only keep artwork for this opening. The page's own images stay in the DOM. */
+export function preparePrint(root: HTMLElement, frame: () => SheetFrame, changed: () => void) {
+  const artwork = new Map<string, Artwork>();
+  const decoded = new WeakMap<HTMLImageElement, { source: string; ready: Promise<void> }>();
+  let painted = new WeakMap<HTMLImageElement, string>();
+  let missing = new Set<Artwork>();
+  const pendingFonts = new Set<FontFace>();
+  let disposed = false;
+  const getArtwork = (source: string, mask = false) => {
+    let asset = artwork.get(source);
+    if (!asset) {
+      const url = mask ? urlsIn(source)[0] : source;
+      asset = loadImage(url, mask, (loaded) => {
+        if (missing.delete(loaded)) changed();
+      });
+      artwork.set(source, asset);
+    }
+    return asset;
   };
-  const skip = ".signature-ink, .scroll-pencil, .sr-only, [data-sheet-skip]";
-  const ruled = '[class*="rule-"], .rule-rows tr';
 
-  // Whatever the first screen shows should be on the sheet; the opening is what is covering the wait.
-  const pictures = [...root.querySelectorAll("img")].filter((image) => inView(image) && image.getBoundingClientRect().top < window.innerHeight);
-  await Promise.race([Promise.allSettled(pictures.map((image) => image.decode())), new Promise((resolve) => window.setTimeout(resolve, 900))]);
-  const drawings = new Map<Element, HTMLImageElement>();
-  await Promise.allSettled(
-    [...root.querySelectorAll("svg")]
-      .filter((svg) => inView(svg) && !svg.closest(skip))
-      .map(async (svg) => drawings.set(svg, await rasterise(svg))),
-  );
+  const paperArt = (selector = ruled) => {
+    const { side, y } = frame();
+    const source = root.querySelector(".paper-grain");
+    const grain = source ? urlsIn(getComputedStyle(source).backgroundImage).reverse().map((url) => getArtwork(url)) : [];
+    const masks = new Map<string, Artwork>();
+    for (const element of root.querySelectorAll(selector)) {
+      if (!inView(element, -y, side - y)) continue;
+      for (const line of pseudoLines(element)) {
+        const source = maskStyle(line);
+        if (source.startsWith("url(")) masks.set(source, getArtwork(source, true));
+      }
+    }
+    return { grain, masks };
+  };
 
-  // The grain, last layer first, as CSS stacks it.
-  const grainSource = root.querySelector(".paper-grain");
-  const grainImages = await Promise.allSettled((grainSource ? urlsIn(getComputedStyle(grainSource).backgroundImage) : []).reverse().map(loadImage));
-  const grain = grainImages.flatMap((result) => (result.status === "fulfilled" ? [grainTile(result.value, frame.density)] : []));
+  // The stylesheet and the first DOM commit precede boot's wait for type. Start the paper and
+  // rules then, and check the actual layout again when the type has settled.
+  const observer = new MutationObserver(() => {
+    observer.disconnect();
+    paperArt(".rule-b, .rule-l");
+  });
+  if (root.firstChild) paperArt(".rule-b, .rule-l");
+  else observer.observe(root, { childList: true });
 
-  const pseudoLines = (element: Element) => ["::before", "::after"].map((pseudo) => getComputedStyle(element, pseudo)).filter((line) => line.content !== "none" && line.display !== "none");
-  const maskUrl = (line: CSSStyleDeclaration) => urlsIn(line.maskImage || line.webkitMaskImage)[0];
-  const masks = new Map<string, HTMLImageElement>();
-  const maskUrls = new Set([...root.querySelectorAll(ruled)].filter(inView).flatMap((element) => pseudoLines(element).map(maskUrl)));
-  await Promise.allSettled([...maskUrls].filter(Boolean).map(async (url) => masks.set(url, await loadImage(url))));
+  const onPicture = (event: Event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement) || !image.naturalWidth || painted.get(image) === image.currentSrc) return;
+    if (inView(image, 0, window.innerHeight)) changed();
+  };
+  const onFonts = (event: FontFaceSetLoadEvent) => {
+    if (event.fontfaces.some((face) => pendingFonts.has(face))) changed();
+  };
+  root.addEventListener("load", onPicture, true);
+  document.fonts.addEventListener("loadingdone", onFonts);
+
+  const printPage = async (size: number, paper: string) => {
+    const sheet = frame();
+    const { grain, masks } = paperArt();
+    const drawings = new Map<SVGSVGElement, Artwork>();
+    for (const svg of root.querySelectorAll("svg")) {
+      if (inView(svg, -sheet.y, sheet.side - sheet.y)) drawings.set(svg, getArtwork(drawingUrl(svg)));
+    }
+    const assets = new Set([...grain, ...masks.values(), ...drawings.values()]);
+    // Responsive SVGs can change size. Keep only the current drawings and the shared CSS art.
+    for (const [url, asset] of artwork) {
+      if (url.startsWith("data:image/svg+xml;charset=utf-8,") && !assets.has(asset)) artwork.delete(url);
+    }
+    const pending = Array.from(assets, (asset) => asset.ready);
+    for (const image of root.querySelectorAll("img")) {
+      const source = image.currentSrc || image.src || image.srcset;
+      if (!source || !inView(image, 0, window.innerHeight)) continue;
+      let picture = decoded.get(image);
+      if (picture?.source !== source) {
+        picture = { source, ready: image.decode() };
+        decoded.set(image, picture);
+      }
+      pending.push(picture.ready);
+    }
+    // Each dependency can fail independently. A late arrival can still update the waiting sheet.
+    let timer = 0;
+    const timeout = new Promise((resolve) => {
+      timer = window.setTimeout(resolve, 900);
+    });
+    await Promise.race([Promise.allSettled(pending), timeout]);
+    window.clearTimeout(timer);
+    if (disposed || frame() !== sheet) return;
+    missing = new Set([...assets].filter((asset) => !asset.image));
+    painted = new WeakMap();
+    const families = new Set<string>();
+    const canvas = paintPage(root, sheet, size, paper, grain, masks, drawings, painted, families);
+    pendingFonts.clear();
+    if (document.fonts.status === "loading") {
+      const fonts = new Set([...families].flatMap((family) => family.split(",").map(fontName)));
+      for (const face of document.fonts) {
+        if (face.status === "loading" && fonts.has(fontName(face.family))) pendingFonts.add(face);
+      }
+    }
+    return canvas;
+  };
+
+  const dispose = () => {
+    disposed = true;
+    observer.disconnect();
+    root.removeEventListener("load", onPicture, true);
+    document.fonts.removeEventListener("loadingdone", onFonts);
+    artwork.clear();
+    missing.clear();
+    pendingFonts.clear();
+  };
+  return { printPage, dispose };
+}
+
+/** Paint the page in the browser's own layout, including the part of the sheet beyond the screen. */
+function paintPage(
+  root: HTMLElement, frame: SheetFrame, size: number, paper: string,
+  grainImages: Artwork[], masks: Map<string, Artwork>, drawings: Map<SVGSVGElement, Artwork>,
+  painted: WeakMap<HTMLImageElement, string>, families: Set<string>,
+) {
+  const bottom = frame.side - frame.y;
+  const grain = grainImages.flatMap(({ image }) => image ? [grainTile(image, frame.density)] : []);
+  // A font arriving after the first print can have a different baseline from its fallback.
+  ascents.clear();
 
   const { canvas, context } = canvasFor(frame, size, paper);
 
@@ -221,17 +343,18 @@ export async function printPage(frame: SheetFrame, size: number, paper: string) 
   };
   drawGrain({ left: -frame.x, top: -frame.y, right: frame.side - frame.x, bottom });
 
-  const tiles = new Map<string, HTMLCanvasElement>();
+  const tiles = new Map<HTMLImageElement, Map<string, HTMLCanvasElement>>();
   /** A hand-inked rule: its mask repeated along it, in its own colour, flipped if it is flipped. */
   const drawRule = (rect: DOMRect, line: CSSStyleDeclaration) => {
-    const mask = masks.get(maskUrl(line));
+    const mask = masks.get(maskStyle(line))?.image;
     const [x, y, w, h] = [line.left, line.top, line.width, line.height].map(parseFloat);
     if (!mask || !w || !h) return;
     const [left, top] = [rect.left + x, rect.top + y];
     const [tileW, tileH] = (line.maskSize || line.webkitMaskSize).split(" ").map(parseFloat);
     const [offsetX, offsetY] = (line.maskPosition || line.webkitMaskPosition).split(" ").map(parseFloat);
-    const key = `${mask.src}|${line.backgroundColor}|${tileW}`;
-    let tile = tiles.get(key);
+    const key = `${line.backgroundColor}|${tileW}|${tileH}`;
+    const variants = tiles.get(mask) ?? new Map<string, HTMLCanvasElement>();
+    let tile = variants.get(key);
     if (!tile) {
       tile = document.createElement("canvas");
       tile.width = Math.round(tileW * frame.density);
@@ -241,7 +364,8 @@ export async function printPage(frame: SheetFrame, size: number, paper: string) 
       paint.fillRect(0, 0, tile.width, tile.height);
       paint.globalCompositeOperation = "destination-in";
       paint.drawImage(mask, 0, 0, tile.width, tile.height);
-      tiles.set(key, tile);
+      variants.set(key, tile);
+      tiles.set(mask, variants);
     }
     context.save();
     context.beginPath();
@@ -275,10 +399,11 @@ export async function printPage(frame: SheetFrame, size: number, paper: string) 
 
     if (element instanceof HTMLImageElement) {
       drawImage(context, element, rect, style);
+      if (element.complete && element.naturalWidth) painted.set(element, element.currentSrc);
       return;
     }
     if (element instanceof SVGSVGElement) {
-      const image = drawings.get(element);
+      const image = drawings.get(element)?.image;
       if (image) context.drawImage(image, rect.left, rect.top, rect.width, rect.height);
       return;
     }
@@ -315,6 +440,7 @@ export async function printPage(frame: SheetFrame, size: number, paper: string) 
         context.globalAlpha = alpha;
       } else if (child.nodeType === Node.TEXT_NODE) {
         const node = child as Text;
+        if (node.data.trim()) families.add(style.fontFamily);
         for (const match of node.data.matchAll(/\S+/g)) {
           let start = match.index;
           const end = start + match[0].length;
@@ -341,7 +467,11 @@ export async function printPage(frame: SheetFrame, size: number, paper: string) 
       context.textAlign = "left";
     }
   };
-  paint(root, 1);
-  canvas.remove();
-  return canvas;
+  try {
+    paint(root, 1);
+    return canvas;
+  } finally {
+    canvas.remove();
+    for (const { tile } of grain) tile.width = tile.height = 0;
+  }
 }

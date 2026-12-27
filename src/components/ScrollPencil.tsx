@@ -77,21 +77,15 @@ export default function ScrollPencil() {
 
   const paths = useMemo(() => (height ? PASSES.map((pass) => wobblyPath(height, pass.phase)) : []), [height]);
 
-  // Track the column height and whether the page is long enough to bother.
+  // The column has zero height below the desktop breakpoint.
   useEffect(() => {
-    const measure = () => {
-      if (boxRef.current) setHeight(Math.round(boxRef.current.clientHeight));
-      setScrollable(document.documentElement.scrollHeight - window.innerHeight > 240);
-    };
+    const box = boxRef.current!;
+    const measure = () => setHeight(box.clientHeight);
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [pathname]);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const strokes = strokeRefs.current.slice(0, PASSES.length);
@@ -209,8 +203,21 @@ export default function ScrollPencil() {
       }, 340);
     };
 
+    // The rule's position at the bottom of the page is independent of the current scroll.
+    const footer = document.querySelector(".site-footer");
+    let max = 0;
+    let full = lengths[0];
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollable(max > 240);
+      if (footer) {
+        const ruleAtEnd = footer.getBoundingClientRect().top - box.getBoundingClientRect().top + window.scrollY - max;
+        full = lengthAtY(Math.max(0, ruleAtEnd - 1));
+      }
+      place();
+    };
+
     const place = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
       const y = Math.min(window.scrollY, Math.max(max, 0));
       const progress = max > 0 ? Math.max(0, y / max) : 0;
       const delta = window.scrollY - lastY;
@@ -218,11 +225,6 @@ export default function ScrollPencil() {
       if (progress === 0) erasing = false;
       lastY = window.scrollY;
 
-      // Where the footer rule will cross the column once the page is at its end. The line's whole
-      // length is what reaches it, so the two meet at the end of the page and not before.
-      const footer = document.querySelector(".site-footer");
-      const ruleAtEnd = footer ? footer.getBoundingClientRect().top - box.getBoundingClientRect().top - (max - y) : Infinity;
-      const full = ruleAtEnd < Infinity ? lengthAtY(Math.max(0, ruleAtEnd - 1)) : lengths[0];
       const at = progress * full;
 
       const point = strokes[0]!.getPointAtLength(at);
@@ -258,16 +260,26 @@ export default function ScrollPencil() {
       pen.style.transform = `translate(${(point.x - contact.x).toFixed(2)}px, ${(point.y - contact.y).toFixed(2)}px) rotate(${angle.toFixed(2)}deg)`;
     };
 
-    place();
-    // Images loading in change where the footer is without any scrolling.
-    const observer = new ResizeObserver(place);
+    measure();
+    // Images, fonts and expanded sections can move the rule without any scrolling.
+    const observer = new ResizeObserver(measure);
     observer.observe(document.body);
+    observer.observe(document.querySelector("main")!);
+    const changes = new MutationObserver(measure);
+    if (footer) {
+      observer.observe(footer);
+      // A relative offset can move the footer while keeping all of its dimensions.
+      changes.observe(footer, { attributeFilter: ["class", "style"] });
+    }
+    document.fonts.addEventListener("loadingdone", measure);
     window.addEventListener("scroll", place, { passive: true });
-    window.addEventListener("resize", place);
+    window.addEventListener("resize", measure);
     return () => {
       observer.disconnect();
+      changes.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
       window.removeEventListener("scroll", place);
-      window.removeEventListener("resize", place);
+      window.removeEventListener("resize", measure);
       stopEnding();
       delete box.dataset.rest;
     };

@@ -1,8 +1,6 @@
-import newsreaderItalic from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2?url";
-import newsreaderNormal from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url";
 import { HINT_ARROW, HINT_ARROW_SKETCH, HINT_HEIGHT, HINT_LETTERS, HINT_TIP, HINT_WIDTH } from "@/opening/hintArt";
 import { PAPER_COLS, PAPER_MESH, PAPER_ROWS } from "@/opening/paperMesh";
-import { draftPage, printPage, type SheetFrame } from "@/opening/snapshot";
+import { draftPage, preparePrint, type SheetFrame } from "@/opening/snapshot";
 import { finishOpening } from "@/opening/state";
 import { drawTable } from "@/opening/table";
 
@@ -10,19 +8,17 @@ import { drawTable } from "@/opening/table";
  * The opening: the page itself, screwed up into a ball on a wooden table, with a pencilled arrow
  * asking to be opened.
  * Pressed, it opens out and grows until the print on it lands exactly on the real page, and the sheet
- * then gives way to what is underneath. It lives in the entry chunk so it runs while the site's own
+ * then gives way to what is underneath. The sheet loads alongside the site so it runs while the site's own
  * code is still downloading. The folding and shading follow LeiBox's Crumpled Paper
  * component (https://leibox.pantoria.cn/docs/animations/crumpled-paper, design reference by Matt:
  * https://x.com/insporadesign/status/2113586239110828465/video/1).
  */
 
-const SEEN_KEY = "opening-seen";
 /** How long the ball takes to open, and the final handover, in seconds. */
 const UNFOLD = 1.3;
 const HANDOVER = 0.2;
-/** How long the true page takes to come up over the draft, and the most the type may delay the start. */
+/** How long the true page takes to come up over the draft. */
 const SWAP = 0.3;
-const TYPE_WAIT = 700;
 /** When the hint starts to draw, and how long the arrow and the lettering each take, in seconds. */
 const HINT_START = 0.55;
 const HINT_ARROW_TIME = 0.5;
@@ -33,9 +29,6 @@ const SKIP_SPEED = 3.5;
 const COVER = 1.04;
 /** The filtered print the small sheet is read from, a power of two because it needs mipmaps. */
 const FILTERED_SIZE = 2048;
-/** The page's type, fetched here because the page's own stylesheet is still on its way. */
-const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
-
 /*
  * Everything is a shade of the page's own paper: `paper` is --paper exactly, and creases only ever
  * move towards a warm shadow or a warm highlight, so the sheet can never read as a different material.
@@ -107,39 +100,38 @@ const smooth = (value: number) => {
 };
 const zoomProgress = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (u - 0.1) / 0.9)));
 
-function shouldPlay() {
-  if (document.hidden) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    if (sessionStorage.getItem(SEEN_KEY)) return false;
-    sessionStorage.setItem(SEEN_KEY, "1");
-  } catch {
-    return false;
-  }
-  return true;
-}
-
 function decodeMesh() {
-  const bytes = Uint8Array.from(atob(PAPER_MESH), (char) => char.charCodeAt(0));
+  const packed = atob(PAPER_MESH);
+  const bytes = new Uint8Array(packed.length);
+  for (let i = 0; i < packed.length; i++) bytes[i] = packed.charCodeAt(i);
   const raw = new Int16Array(bytes.buffer);
   const vertices = new Float32Array(raw.length);
+  let radius2 = 0;
   for (let i = 0; i < raw.length; i += 6) {
     vertices[i] = raw[i] / 100;
     vertices[i + 1] = raw[i + 1] / 100;
     vertices[i + 2] = raw[i + 2] / 100;
+    radius2 = Math.max(radius2, raw[i] ** 2 + raw[i + 1] ** 2 + raw[i + 2] ** 2);
     vertices[i + 3] = raw[i + 3] / 32767;
     vertices[i + 4] = raw[i + 4] / 32767;
     vertices[i + 5] = raw[i + 5] / 32767;
   }
-  const indices: number[] = [];
+  const indices = new Uint16Array(PAPER_COLS * PAPER_ROWS * 6);
+  let next = 0;
   for (let y = 0; y < PAPER_ROWS; y++) {
     for (let x = 0; x < PAPER_COLS; x++) {
       const a = y * (PAPER_COLS + 1) + x;
-      const [b, c, d] = [a + 1, a + PAPER_COLS + 1, a + PAPER_COLS + 2];
-      indices.push(...((x + y) % 2 ? [a, b, d, a, d, c] : [a, b, c, b, d, c]));
+      const b = a + 1, c = a + PAPER_COLS + 1, d = c + 1;
+      const alternate = (x + y) % 2;
+      indices[next++] = a;
+      indices[next++] = b;
+      indices[next++] = alternate ? d : c;
+      indices[next++] = alternate ? a : b;
+      indices[next++] = d;
+      indices[next++] = c;
     }
   }
-  return { vertices, indices: new Uint16Array(indices) };
+  return { vertices, indices, radius: Math.sqrt(radius2) / 100 };
 }
 
 function compile(gl: WebGLRenderingContext) {
@@ -186,21 +178,7 @@ const layer = <T extends HTMLElement>(element: T) => {
 };
 
 /** Plays the opening if it should, and finishes once `appReady` has settled and the sheet has opened. */
-export function playOpening(appReady: Promise<unknown>) {
-  const report = appReady.catch((error) => console.error(error));
-  if (!shouldPlay()) {
-    finishOpening();
-    return;
-  }
-
-  const faces = [
-    new FontFace("Newsreader Variable", `url(${newsreaderNormal}) format("woff2-variations")`, { style: "normal", weight: "200 800", unicodeRange: LATIN }),
-    new FontFace("Newsreader Variable", `url(${newsreaderItalic}) format("woff2-variations")`, { style: "italic", weight: "200 800", unicodeRange: LATIN }),
-  ];
-  // These stay for good: the page's text is using them by now, and taking them away would send it back
-  // to the stylesheet's copies, with a flash of fallback type while those load.
-  for (const face of faces) document.fonts.add(face);
-
+export function playOpening(appReady: Promise<unknown>, onStall: () => void, typeLoaded: Promise<unknown>, onVisible: () => void) {
   const canvas = layer(document.createElement("canvas"));
   const shadow = layer(document.createElement("canvas"));
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
@@ -237,11 +215,7 @@ export function playOpening(appReady: Promise<unknown>) {
   const hintArrow = hint.querySelector("[data-arrow]")!;
   const hintWriting = hint.querySelector("[data-writing]")!;
   cover.append(table, grain, shadow, canvas, hint);
-  document.body.append(cover);
-  // Until it is opened the sheet is all there is, for the keyboard and for screen readers too.
-  const site = document.getElementById("root");
-  if (site) site.inert = true;
-  cover.focus({ preventScroll: true });
+  const site = document.getElementById("root")!;
 
   gl.useProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
@@ -269,7 +243,8 @@ export function playOpening(appReady: Promise<unknown>) {
   gl.uniform3fv(uniform("u_cast"), palette.cast);
   gl.uniform3fv(uniform("u_blank"), palette.paper.map((value) => value / 255));
 
-  const { vertices, indices } = decodeMesh();
+  const { vertices, indices, radius } = decodeMesh();
+  const indexCount = indices.length;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -301,12 +276,17 @@ export function playOpening(appReady: Promise<unknown>) {
   // Until a print is up, all three show something rather than nothing.
   const blank = document.createElement("canvas");
   blank.width = blank.height = 2;
-  const blankContext = blank.getContext("2d")!;
+  const blankContext = blank.getContext("2d");
+  if (!blankContext) {
+    finishOpening();
+    return;
+  }
   blankContext.fillStyle = paperCss;
   blankContext.fillRect(0, 0, 2, 2);
   for (const unit of [0, 1, 2]) upload(unit, blank, false);
 
   const uploadPrint = (page: HTMLCanvasElement) => {
+    if (finished) return;
     upload(2, page, false);
     const small = document.createElement("canvas");
     small.width = small.height = FILTERED_SIZE;
@@ -320,26 +300,35 @@ export function playOpening(appReady: Promise<unknown>) {
 
   let width = 0;
   let height = 0;
+  let density = 0;
   let ballScale = 1;
   let scaleUp = 1;
+  let shadowX = 0;
+  let shadowY = 0;
   let frame: SheetFrame = { side: 1, x: 0, y: 0, density: 1 };
   let printed = false;
-  let tableSize = "";
+  const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
   const resize = () => {
     // The covered area, which leaves out a scrollbar where the system shows one.
-    width = cover.clientWidth;
-    height = cover.clientHeight;
-    const density = Math.min(3, window.devicePixelRatio || 1);
+    const nextDensity = Math.min(3, window.devicePixelRatio || 1);
+    const w = cover.clientWidth, h = cover.clientHeight;
+    if (!w || !h || (width === w && height === h && density === nextDensity)) return false;
+    width = w;
+    height = h;
+    density = nextDensity;
     canvas.width = Math.round(width * density);
     canvas.height = Math.round(height * density);
     shadow.width = Math.round(width / 3);
     shadow.height = Math.round(height / 3);
-    if (tableSize !== `${width}x${height}`) {
-      tableSize = `${width}x${height}`;
-      drawTable(table, width, height, density, palette.table);
-    }
+    drawTable(table, width, height, density, palette.table);
     ballScale = Math.max(0.72, Math.min(1, Math.min(width / 1200, height / 800))) * 1.12;
-    const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+    // Rotation preserves the mesh radius. Include the shader's longest cast
+    // (0.30), the 10px arrival motion and a sampling margin. The blur is
+    // applied to the complete transparent layer after this copy.
+    const r = radius * ballScale;
+    const pad = Math.ceil((r + 0.30 * (r + 80) + 14) / 3);
+    shadowX = Math.max(0, Math.floor(shadow.width / 2) - pad);
+    shadowY = Math.max(0, Math.floor(shadow.height / 2) - pad);
     const printDensity = Math.min(density, limit / (Math.max(width, height) * COVER));
     // A whole number of device pixels across, and offsets on whole device pixels, so that at full size
     // the fine print maps straight onto the screen with nothing resampled.
@@ -355,25 +344,11 @@ export function playOpening(appReady: Promise<unknown>) {
     const hintScale = Math.min(1, (width - 10 - tipX) / (HINT_WIDTH - HINT_TIP.x));
     hint.style.transform = `translate(${(tipX - HINT_TIP.x).toFixed(1)}px, ${(tipY - HINT_TIP.y).toFixed(1)}px) scale(${hintScale.toFixed(3)})`;
     gl.viewport(0, 0, canvas.width, canvas.height);
-  };
-  resize();
-  // Comes up gently, since the bare paper colour may have been on screen for a while on a slow line.
-  requestAnimationFrame(() => {
-    table.style.opacity = "1";
-  });
-
-  // A scrollbar can appear once the page has content, and it changes the width without a resize event.
-  const reprint = () => {
-    resize();
-    return printPage(frame, Math.round(frame.side * frame.density), paperCss).then(uploadPrint);
+    return true;
   };
   let ready = false;
-  const onResize = () => {
-    if (ready) void reprint();
-    else resize();
-  };
-  window.addEventListener("resize", onResize);
-
+  let printing = false;
+  let queued = 0;
   let opened = false;
   let skipped = false;
   let finished = false;
@@ -384,6 +359,7 @@ export function playOpening(appReady: Promise<unknown>) {
   let unfolding = false;
   let animation = 0;
   let safety = 0;
+  let pending = 0;
   let begun = 0;
   let last = 0;
 
@@ -391,7 +367,61 @@ export function playOpening(appReady: Promise<unknown>) {
   const keepPromise = () => {
     if (opened && ready && !safety) safety = window.setTimeout(finish, 6000);
   };
+
+  // The live table and projection always follow the viewport. While it moves, keep
+  // the last print on the ball and replace it once the layout settles.
+  let settling = 0;
+  const dark = document.documentElement.classList.contains("dark");
+  const { printPage, dispose } = preparePrint(site, () => frame, () => {
+    if (ready && !printing && !settling && !unfolding) queuePrint();
+  });
+  const reprint = async () => {
+    queued = 0;
+    if (finished || settling) return;
+    resize();
+    const sheet = frame;
+    printing = true;
+    try {
+      const page = await printPage(Math.round(sheet.side * sheet.density), paperCss);
+      if (page && !finished && frame === sheet) {
+        if (dark !== document.documentElement.classList.contains("dark")) return finish();
+        uploadPrint(page);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+    if (finished || frame !== sheet) return;
+    printing = false;
+    window.clearTimeout(pending);
+    ready = true;
+    keepPromise();
+  };
+  const queuePrint = () => {
+    if (!queued) queued = requestAnimationFrame(reprint);
+  };
+  const flushResize = () => {
+    window.clearTimeout(settling);
+    settling = 0;
+    queuePrint();
+  };
+  const onResize = () => {
+    if (!resize() || !(ready || printing)) return;
+    window.clearTimeout(settling);
+    if (unfolding) queuePrint();
+    else settling = window.setTimeout(flushResize, 120);
+  };
+  // A scrollbar can appear once the page has content without a window resize event.
+  const coverSize = new ResizeObserver(onResize);
+
   const open = () => {
+    // A stalled import or print must not trap the user behind an inert page.
+    if (!opened && !ready) {
+      pending = window.setTimeout(() => {
+        finish();
+        onStall();
+      }, 12000);
+    }
+    if (!opened && settling) flushResize();
     opened = true;
     keepPromise();
   };
@@ -411,56 +441,72 @@ export function playOpening(appReady: Promise<unknown>) {
     event.preventDefault();
     press();
   };
-  window.addEventListener("pointerdown", press);
-  window.addEventListener("wheel", hold, { passive: false });
-  window.addEventListener("touchmove", hold, { passive: false });
-  window.addEventListener("keydown", onKey);
-
   const finish = () => {
     if (finished) return;
     finished = true;
     cancelAnimationFrame(animation);
+    cancelAnimationFrame(queued);
+    window.clearTimeout(settling);
+    coverSize.disconnect();
+    dispose();
     window.clearTimeout(safety);
+    window.clearTimeout(pending);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("pointerdown", press);
     window.removeEventListener("wheel", hold);
     window.removeEventListener("touchmove", hold);
     window.removeEventListener("keydown", onKey);
+    canvas.removeEventListener("webglcontextlost", finish);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     cover.remove();
-    if (site) site.inert = false;
+    site.inert = false;
     finishOpening();
   };
 
+  // Allocate the backing canvases before locking the site. A failed setup or
+  // a lost GPU context must leave the body usable even without another frame.
+  document.body.append(cover);
+  try {
+    resize();
+    coverSize.observe(cover);
+  } catch (error) {
+    finish();
+    throw error;
+  }
+  canvas.addEventListener("webglcontextlost", finish);
+  window.addEventListener("resize", onResize);
+  window.addEventListener("pointerdown", press);
+  window.addEventListener("wheel", hold, { passive: false });
+  window.addEventListener("touchmove", hold, { passive: false });
+  window.addEventListener("keydown", onKey);
+
+  site.inert = true;
+  cover.focus({ preventScroll: true });
+  requestAnimationFrame(() => { table.style.opacity = "1"; });
+
   // The ball is not shown until it can carry the page's own type, so that the type never changes on it.
-  const typeLoaded = Promise.race([Promise.allSettled(faces.map((face) => face.load())), new Promise((resolve) => window.setTimeout(resolve, TYPE_WAIT))]);
   void typeLoaded.then(() => {
     if (finished) return;
-    upload(0, draftPage(frame, FILTERED_SIZE, paperCss, palette.ink, palette.soft), true);
+    const draft = draftPage(frame, FILTERED_SIZE, paperCss, palette.ink, palette.soft);
+    upload(0, draft, true);
+    draft.width = draft.height = 0;
     begun = last = performance.now();
     animation = requestAnimationFrame(tick);
-    void report
-      .then(reprint)
-      .catch((error) => console.error(error))
-      .then(() => {
-        ready = true;
-        keepPromise();
-        // Pictures can finish arriving while the sheet waits; if they do, print them on it as well.
-        if (document.readyState !== "complete") {
-          window.addEventListener("load", () => {
-            if (!unfolding && !finished) void reprint();
-          }, { once: true });
-        }
-      });
+    void appReady.then(() => finished ? undefined : reprint(), () => undefined);
+  }).catch((error) => {
+    finish();
+    console.error(error);
   });
 
+  let visible = false;
+  let arrived = false;
   const draw = (now: number) => {
-    const age = (now - begun) / 1000;
+    const age = Math.max(0, (now - begun) / 1000);
     const open = smooth(progress / 0.58);
     const zoomed = zoomProgress(progress);
     const arrive = 1 - Math.pow(1 - Math.min(1, age / 0.35), 3);
     const appear = Math.min(1, age / 0.16);
-    canvas.style.opacity = `${appear}`;
+    if (!arrived) canvas.style.opacity = `${appear}`;
 
     const restingY = height / 2 - 10 * (1 - arrive);
     const landedX = frame.side / 2 - frame.x;
@@ -481,25 +527,47 @@ export function playOpening(appReady: Promise<unknown>) {
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(u.pass, 1);
-    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0);
     shadowContext.clearRect(0, 0, shadow.width, shadow.height);
-    shadowContext.drawImage(canvas, 0, 0, shadow.width, shadow.height);
-    shadow.style.opacity = `${palette.shadow * appear * (1 - zoomed * zoomed * 0.5)}`;
+    if (open === 0 && shadow.width && shadow.height) {
+      const w = shadow.width - 2 * shadowX, h = shadow.height - 2 * shadowY;
+      const sx = canvas.width / shadow.width, sy = canvas.height / shadow.height;
+      shadowContext.drawImage(canvas, shadowX * sx, shadowY * sy, w * sx, h * sy, shadowX, shadowY, w, h);
+    } else {
+      shadowContext.drawImage(canvas, 0, 0, shadow.width, shadow.height);
+    }
+    if (!arrived || zoomed > 0) {
+      shadow.style.opacity = `${palette.shadow * appear * (1 - zoomed * zoomed * 0.5)}`;
+      arrived = appear === 1;
+    }
 
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(u.pass, 0);
-    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0);
   };
 
+  let stroke = 0;
+  let writing = 0;
+  let previousLean = "";
   const drawHint = (age: number, dt: number) => {
     if (!hintLeft) return;
     const since = age - HINT_START;
-    const stroke = smooth(since / HINT_ARROW_TIME);
-    for (const path of hintStrokes) path.setAttribute("stroke-dashoffset", `${1 - stroke}`);
-    hintWriting.setAttribute("width", `${HINT_WIDTH * smooth((since - HINT_ARROW_TIME * 0.7) / HINT_LETTERS_TIME)}`);
+    if (stroke < 1 && since > 0) {
+      stroke = smooth(since / HINT_ARROW_TIME);
+      for (const path of hintStrokes) path.setAttribute("stroke-dashoffset", String(1 - stroke));
+    }
+    const elapsed = since - HINT_ARROW_TIME * 0.7;
+    if (writing < 1 && elapsed > 0) {
+      writing = smooth(elapsed / HINT_LETTERS_TIME);
+      hintWriting.setAttribute("width", String(HINT_WIDTH * writing));
+    }
     // Once drawn, the arrow leans in towards the ball every few seconds.
     const lean = since > 1.6 ? 3.5 * Math.pow(Math.max(0, Math.sin((since - 1.6) * 1.9)), 4) : 0;
-    hintArrow.setAttribute("transform", `translate(${(-lean * 0.7).toFixed(2)} ${(-lean * 0.7).toFixed(2)})`);
+    const offset = (-lean * 0.7).toFixed(2);
+    if (offset !== previousLean) {
+      previousLean = offset;
+      hintArrow.setAttribute("transform", `translate(${offset} ${offset})`);
+    }
     if (opened) {
       hintLeft = Math.max(0, hintLeft - dt / 0.16);
       hint.style.opacity = `${hintLeft}`;
@@ -508,15 +576,28 @@ export function playOpening(appReady: Promise<unknown>) {
   };
 
   const tick = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     const speed = skipped ? SKIP_SPEED : 1;
-    if (printed) swap = Math.min(1, swap + (dt / SWAP) * speed);
-    if (!unfolding && opened && ready && (!printed || swap >= 1)) unfolding = true;
+    if (printed && swap < 1) {
+      swap = Math.min(1, swap + (dt / SWAP) * speed);
+      if (swap === 1) {
+        // From here on even a new print only replaces units 1 and 2.
+        gl.uniform1i(uniform("u_draft"), 1);
+        gl.deleteTexture(textures[0]);
+      }
+    }
+    if (!unfolding && opened && ready && !printing && !settling && !queued && (!printed || swap >= 1)) unfolding = true;
     if (unfolding) progress = Math.min(1, progress + (dt / UNFOLD) * speed);
     draw(now);
+    // A refresh timestamp can precede the start of a long draft upload.
+    // Only yield the main thread to the site after a visible frame is drawn.
+    if (!visible && now > begun) {
+      visible = true;
+      requestAnimationFrame(onVisible);
+    }
     drawHint((now - begun) / 1000, dt);
-    if (progress >= 1) {
+    if (progress >= 1 && !printing && !queued) {
       // Flat and in register with the page, so the sheet can simply give way to it.
       handover = Math.min(1, handover + (dt / HANDOVER) * speed);
       cover.style.pointerEvents = "none";
@@ -528,4 +609,5 @@ export function playOpening(appReady: Promise<unknown>) {
     }
     animation = requestAnimationFrame(tick);
   };
+  return finish;
 }

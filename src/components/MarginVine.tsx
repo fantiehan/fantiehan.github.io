@@ -354,7 +354,8 @@ export default function MarginVine() {
       let moving = false;
       for (const item of [...plants]) {
         // Going away, the flower at the tip closes first and only then does the stem draw in.
-        const target = item.retiring ? (item.tipOpen > 0.2 ? item.drawn : 0) : item.target;
+        // With reduced motion the bud closes in this very frame. Retire the stem with it.
+        const target = item.retiring ? (!reduceMotion && item.tipOpen > 0.2 ? item.drawn : 0) : item.target;
         const gap = target - item.drawn;
         const pace = Math.max(item.retiring ? 240 : 300, Math.abs(gap) * 7) * dt;
         item.drawn = reduceMotion ? target : item.drawn + Math.sign(gap) * Math.min(Math.abs(gap), pace);

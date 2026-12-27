@@ -93,13 +93,13 @@ assert(pubs.includes('https://arxiv.org/abs/2608.02508'), 'RoMeRL should include
 assert(pubs.includes('romerlPoster') && pubs.includes('@/assets/posters/romerl.webp'), 'RoMeRL should use the provided poster WebP for browsing art');
 assert(pubs.includes('screenshotUrl: romerl'), 'RoMeRL should use the cropped framework figure as hover preview');
 assert(publicationsPage.includes('value: "preprint"') && publicationsPage.includes('title: "Preprints"'), 'Publications page should support preprint filtering and section display');
-assert(pubs.includes('OpenVid++: A Large-scale High-quality Dataset for Text-to-video Generation'), 'Publications should include the OpenVid++ IJCV 2026 title from the PDF');
-assert(pubs.includes('Kepan Nan, Tiehan Fan, Rui Xie, Penghao Zhou, Yilin Zhang, Xiang Li, Jian Yang, Zhenheng Yang, Xiaoming Liu, Ying Tai'), 'OpenVid++ authors should match the PDF order');
-assert(pubs.includes('venue: "IJCV"') && pubs.includes('year: 2026'), 'OpenVid++ should be listed as IJCV 2026');
-assert(pubs.includes('openvidPlusPlusPoster') && pubs.includes('@/assets/posters/openvid-plusplus.webp'), 'OpenVid++ should use the provided poster WebP for browsing art');
 const openVidPlusPlusBlock = pubs.slice(pubs.indexOf('id: "nan2026openvidplusplus"'), pubs.indexOf('id: "zhao2026tca"'));
-assert(!openVidPlusPlusBlock.includes('paperUrl:'), 'OpenVid++ should not add a direct paper URL before formal publication');
-assert(!openVidPlusPlusBlock.includes('scholarUrl:'), 'OpenVid++ should not add a precise Scholar citation URL before formal publication');
+assert(openVidPlusPlusBlock.includes('OpenVid++: A Large-scale High-quality Dataset for Text-to-video Generation'), 'Publications should include the OpenVid++ IJCV 2026 title from the PDF');
+assert(openVidPlusPlusBlock.includes('Kepan Nan, Tiehan Fan, Rui Xie, Penghao Zhou, Yilin Zhang, Xiang Li, Jian Yang, Zhenheng Yang, Ying Tai'), 'OpenVid++ authors should match the published IJCV record');
+assert(openVidPlusPlusBlock.includes('venue: "IJCV"') && openVidPlusPlusBlock.includes('year: 2026'), 'OpenVid++ should be listed as IJCV 2026');
+assert(pubs.includes('openvidPlusPlusPoster') && pubs.includes('@/assets/posters/openvid-plusplus.webp'), 'OpenVid++ should use the provided poster WebP for browsing art');
+assert(openVidPlusPlusBlock.includes('paperUrl: "https://doi.org/10.1007/s11263-026-02989-8"'), 'OpenVid++ should link to the published IJCV paper');
+assert(!openVidPlusPlusBlock.includes('scholarUrl:'), 'OpenVid++ should use the Scholar search fallback until a citation ID is verified');
 assert(read('src/utils/publication.ts').includes('item.scholarUrl ?? `https://scholar.google.com/scholar?q=${encodeURIComponent(item.title)}`'), 'Publications should keep generic Scholar title search fallback');
 assert(plate.includes('poster.imageUrl'), 'Poster plate should show the provided poster image by default');
 const footer = read('src/components/Footer.tsx');
@@ -136,7 +136,7 @@ assert(scrollPencil.includes('site-footer') && scrollPencil.includes('ruleAtEnd'
 assert(read('src/components/NavBar.tsx').includes('data-butterfly-home'), 'The nav mark should be where the butterfly lands');
 assert(css.includes('.rule-t') && css.includes('rule.png') && !footer.includes('border-t'), 'Page rules should be hand-inked rather than CSS borders');
 assert(css.includes('.page-develop') && read('src/App.tsx').includes('page-develop'), 'New pages should develop in like the headpieces');
-assert(read('src/components/NavBar.tsx').includes('layoutId="nav-stroke"'), 'The current page should be marked by one travelling pen stroke');
+assert(read('src/components/NavBar.tsx').includes('ref={moveStroke}'), 'The current page should be marked by one travelling pen stroke');
 assert(read('src/components/NavBar.tsx').includes('ButterflyMark') && read('src/components/NavBar.tsx').includes('signatureVisible') && read('src/components/NavBar.tsx').includes('AnimatePresence'), 'The nav name should fade in whenever the home signature is off screen');
 assert(read('src/App.tsx').includes('<ScrollPencil'), 'The pencil reading-progress line should be mounted on every page');
 assert(home.includes('IntersectionObserver'), 'Home should report whether the signature is on screen');
@@ -149,7 +149,8 @@ assert(readme.includes('crumpled-paper') && readme.includes('selection-flower') 
 assert(read('src/pages/Note.tsx').includes('<MarginVine'), 'Notes should grow the margin vine beside selected text');
 assert(read('src/App.tsx').includes('<TopPencil') && read('src/components/TopPencil.tsx').includes('xl:hidden'), 'Narrow screens should get the pencil along the nav rule');
 assert(read('src/components/MarginVine.tsx').includes('COMPACT_SCALE') && !read('src/components/MarginVine.tsx').includes('min-width: 1100px'), 'The vine should also grow, smaller, on narrow screens');
-assert(read('src/main.tsx').includes('playOpening') && read('src/main.tsx').includes('import("./boot")'), 'The opening should run in the entry chunk while the site loads separately');
+const entry = read('src/main.tsx');
+assert(entry.includes('import("./opening/opening")') && entry.includes('import("./boot")') && entry.includes('shouldPlay()'), 'The site should load independently of the optional opening');
 assert(signatureFile.includes('openingDone'), 'The signature should wait for the opening to finish');
 assert(read('src/opening/opening.ts').includes('printPage') && read('src/opening/opening.ts').includes('draftPage'), 'The opening sheet should carry the page itself from the start');
 assert(read('src/opening/opening.ts').includes('drawTable') && read('src/opening/table.ts').includes('drawKnot'), 'The opening sheet should sit on a hand-drawn wooden table');

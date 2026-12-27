@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
+import { imageSizes } from "@/utils/imageSizes";
 
 /**
  * A note's headpiece. It develops from left to right like ink taking to paper when the page opens
@@ -25,7 +26,7 @@ export default function Headpiece({ src, alt }: { src: string; alt: string }) {
 
   return (
     <div ref={ref} className="headpiece-drift mx-auto max-w-[1200px] px-3 pt-8 sm:px-6 sm:pt-12">
-      <img src={src} alt={alt} className="headpiece headpiece-develop mx-auto block w-full" />
+      <img src={src} {...imageSizes[src]} alt={alt} className="headpiece headpiece-develop mx-auto block h-auto w-full" />
     </div>
   );
 }

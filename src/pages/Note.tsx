@@ -7,6 +7,7 @@ import MarginVine from "@/components/MarginVine";
 import { notes } from "@/content/notes";
 import { publications } from "@/content/publications";
 import type { NoteBlock } from "@/content/types";
+import { imageSizes } from "@/utils/imageSizes";
 import { figureUrl, formatDate } from "@/utils/publication";
 
 function paperById(id: string) {
@@ -106,9 +107,10 @@ function Block({ block, firstNote, first }: { block: NoteBlock; firstNote: numbe
   if (block.kind === "figure") {
     const paper = paperById(block.publicationId);
     if (!paper) return null;
+    const figure = figureUrl(paper);
     return (
       <figure className="note-wide my-8 [clear:right]">
-        <img src={figureUrl(paper)} alt={block.caption} className="w-full xerox-soft" loading="lazy" />
+        <img src={figure} {...imageSizes[figure]} alt={block.caption} className="h-auto w-full xerox-soft" loading="lazy" />
         <figcaption className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.5] text-[var(--ink-soft)]">{block.caption}</figcaption>
       </figure>
     );
@@ -124,7 +126,13 @@ function Block({ block, firstNote, first }: { block: NoteBlock; firstNote: numbe
           if (!paper) return null;
           return (
             <figure key={id} className="mb-10 break-inside-avoid">
-              <img src={paper.poster.imageUrl} alt={`${paper.poster.shortTitle} poster`} className="plate-print block w-full shadow-print" loading="lazy" />
+              <img
+                src={paper.poster.imageUrl}
+                {...imageSizes[paper.poster.imageUrl]}
+                alt={`${paper.poster.shortTitle} poster`}
+                className="plate-print block h-auto w-full shadow-print"
+                loading="lazy"
+              />
               <DatasetLink item={paper} className="ml-auto mt-1.5 text-right" />
               <figcaption className="pt-3.5">
                 <p className="font-type text-[14px] leading-5 text-[var(--ink-soft)]">{paper.poster.theme}</p>

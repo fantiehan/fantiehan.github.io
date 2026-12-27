@@ -1,5 +1,7 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Publication } from "@/content/types";
+import { requestPrint, watchPrint } from "@/utils/posterLoad";
+import { imageSizes } from "@/utils/imageSizes";
 import { figureUrl } from "@/utils/publication";
 import { cn } from "@/lib/utils";
 
@@ -46,10 +48,33 @@ export default function PosterPlate({ item, hovered, compact = false, ledge = fa
   const touchStartX = useRef<number | null>(null);
   const swiped = useRef(false);
   const showFigure = flipped || hovered;
+  const figure = figureUrl(item);
+  const plateRef = useRef<HTMLButtonElement>(null);
+  const posterSize = imageSizes[item.poster.imageUrl];
+  useLayoutEffect(() => watchPrint(plateRef.current!), []);
+  const [figureVisible, setFigureVisible] = useState(false);
+
+  // The page can open while a plate is still loading. Keep the current print until
+  // its replacement is available, cancelling a pending flip if the visitor turns back.
+  useLayoutEffect(() => {
+    if (figureVisible === showFigure) return;
+    const plate = plateRef.current!;
+    requestPrint(plate);
+    const image = plate.querySelectorAll("img")[showFigure ? 1 : 0];
+    const reveal = () => setFigureVisible(showFigure);
+    if (image.complete) {
+      if (image.naturalWidth) reveal();
+      return;
+    }
+    image.addEventListener("load", reveal, { once: true });
+    return () => image.removeEventListener("load", reveal);
+  }, [figureVisible, showFigure]);
 
   return (
     <button
+      ref={plateRef}
       type="button"
+      onFocus={(event) => requestPrint(event.currentTarget)}
       aria-pressed={showFigure}
       aria-label={showFigure ? `Show ${item.poster.shortTitle} poster` : `Show ${item.poster.shortTitle} main figure`}
       className={cn(
@@ -58,6 +83,7 @@ export default function PosterPlate({ item, hovered, compact = false, ledge = fa
         className,
       )}
       onPointerDown={(event) => {
+        requestPrint(event.currentTarget);
         pointerType.current = event.pointerType;
       }}
       onTouchStart={(event) => {
@@ -92,23 +118,24 @@ export default function PosterPlate({ item, hovered, compact = false, ledge = fa
       {/* Every print keeps its own proportions at the full column width. */}
       <span className="relative block w-full">
         <img
-          src={item.poster.imageUrl}
+          data-src={item.poster.imageUrl}
+          {...posterSize}
+          style={{ aspectRatio: posterSize && `${posterSize.width} / ${posterSize.height}` }}
           alt={`${item.poster.shortTitle} poster`}
-          className={cn("block h-auto w-full shadow-print transition-opacity duration-500", showFigure && "opacity-0")}
-          loading="lazy"
+          className={cn("block h-auto w-full shadow-print transition-opacity duration-500", figureVisible && "opacity-0")}
         />
         <span
           className={cn(
             "absolute inset-0 flex items-center justify-center bg-[var(--paper-soft)] shadow-print transition-opacity duration-500",
             compact ? "p-1" : "p-3",
-            showFigure ? "opacity-100" : "opacity-0",
+            figureVisible ? "opacity-100" : "opacity-0",
           )}
         >
           <img
-            src={figureUrl(item)}
+            data-src={figure}
+            {...imageSizes[figure]}
             alt={`${item.title} main figure`}
-            className="max-h-full max-w-full object-contain xerox-soft"
-            loading="lazy"
+            className="h-auto w-auto max-h-full max-w-full object-contain xerox-soft"
           />
         </span>
       </span>

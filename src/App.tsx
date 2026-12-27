@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { HashRouter as Router, Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
 import Home from "./pages/Home";
 import Publications from "./pages/Publications";
 import CV from "./pages/CV";
@@ -32,7 +32,7 @@ function AnimatedRoutes() {
     // Scroll to the top only once the old page has faded out and before the new one mounts, so the
     // new page measures itself (for example the Home signature) from the top.
     <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: "instant" })}>
-      <motion.div
+      <m.div
         key={location.pathname}
         exit={reduceMotion ? undefined : { opacity: 0 }}
         transition={{ duration: 0.16, ease: "easeOut" }}
@@ -47,24 +47,26 @@ function AnimatedRoutes() {
             <Route path="*" element={<Home />} />
           </Routes>
         </PageSheet>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   );
 }
 
 export default function App() {
   return (
-    <Router>
-      <Background />
-      <div className="min-h-dvh text-[var(--ink)]">
-        <NavBar />
-        <main>
-          <AnimatedRoutes />
-        </main>
-        <Footer />
-        <ScrollPencil />
-        <TopPencil />
-      </div>
-    </Router>
+    <LazyMotion features={domAnimation} strict>
+      <Router>
+        <Background />
+        <div className="min-h-dvh text-[var(--ink)]">
+          <NavBar />
+          <main>
+            <AnimatedRoutes />
+          </main>
+          <Footer />
+          <ScrollPencil />
+          <TopPencil />
+        </div>
+      </Router>
+    </LazyMotion>
   );
 }

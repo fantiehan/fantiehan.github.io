@@ -51,22 +51,13 @@ export default function TopPencil() {
   const paths = useMemo(() => (width > INSET * 4 ? PASSES.map((pass) => wobblyRow(width, pass.phase)) : []), [width]);
 
   useEffect(() => {
-    const measure = () => {
-      if (boxRef.current) setWidth(Math.round(boxRef.current.clientWidth));
-      // The nav's height changes with the width, as its links wrap; the line sits on its bottom rule.
-      const nav = document.querySelector("header");
-      if (nav) setTop(Math.round(nav.getBoundingClientRect().bottom - MID));
-      setScrollable(document.documentElement.scrollHeight - window.innerHeight > 240);
-    };
+    const box = boxRef.current!;
+    const measure = () => setWidth(box.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [pathname]);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const view = windowRef.current;
@@ -84,9 +75,9 @@ export default function TopPencil() {
     let lastY = window.scrollY;
     let erasing = false;
     let frame = 0;
+    let max = 0;
     const place = () => {
       frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       const delta = window.scrollY - lastY;
       if (Math.abs(delta) > 1) erasing = delta < 0 && progress > 0;
@@ -108,13 +99,25 @@ export default function TopPencil() {
       if (!frame) frame = requestAnimationFrame(place);
     };
 
-    place();
+    // The nav's height can change as its links wrap or the type loads.
+    const nav = document.querySelector("header")!;
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollable(max > 240);
+      setTop(Math.round(nav.getBoundingClientRect().bottom - MID));
+      schedule();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    observer.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", measure);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", measure);
     };
   }, [paths, pathname, width]);
 

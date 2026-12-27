@@ -1,9 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
-const publicationsFile = join(root, 'src/content/publications.ts');
+const sizesFile = join(root, 'src/utils/imageSizes.ts');
 const allowedExtension = '.webp';
 const maxBytes = 350 * 1024;
 const defaultMaxWidth = 1200;
@@ -11,33 +10,110 @@ const defaultMaxHeight = 900;
 const posterMaxWidth = 1200;
 const posterMaxHeight = 2000;
 const failures = [];
-const source = readFileSync(publicationsFile, 'utf8');
-const importedFigAssets = Array.from(source.matchAll(/from\s+["']@\/assets\/(fig|posters)\/([^"']+)["']/g)).map((match) => `${match[1]}/${match[2]}`);
+const source = ['publications', 'notes']
+  .map((name) => readFileSync(join(root, 'src/content', `${name}.ts`), 'utf8'))
+  .join('\n');
+const assets = [...source.matchAll(/from\s+["']@\/assets\/((?:fig|posters|banners)\/[^"']+)["']/g)]
+  .map((match) => match[1]);
+const imports = [];
+const sizes = [];
 
-function dimensions(file) {
-  const output = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', file], { encoding: 'utf8' });
-  const width = Number(output.match(/pixelWidth:\s*(\d+)/)?.[1]);
-  const height = Number(output.match(/pixelHeight:\s*(\d+)/)?.[1]);
-  return { width, height };
+function webpDimensions(data) {
+  if (
+    data.length < 20 ||
+    data.toString('latin1', 0, 4) !== 'RIFF' ||
+    data.toString('latin1', 8, 12) !== 'WEBP' ||
+    data.readUInt32LE(4) !== data.length - 8
+  ) {
+    throw new Error('Invalid WebP container');
+  }
+  const type = data.toString('latin1', 12, 16);
+  const length = data.readUInt32LE(16);
+  if (20 + length + (length % 2) > data.length) throw new Error('Truncated WebP chunk');
+
+  // VP8 stores a keyframe size, VP8L packs two 14-bit values, VP8X stores the canvas.
+  if (type === 'VP8 ' && length >= 10 && !(data[20] & 1) && data.readUIntBE(23, 3) === 0x9d012a) {
+    return { width: data.readUInt16LE(26) & 0x3fff, height: data.readUInt16LE(28) & 0x3fff };
+  }
+  if (type === 'VP8L' && length >= 5 && data[20] === 0x2f && !(data[24] & 0xe0)) {
+    const packed = data.readUInt32LE(21);
+    return { width: (packed & 0x3fff) + 1, height: ((packed >>> 14) & 0x3fff) + 1 };
+  }
+  if (type === 'VP8X' && length === 10 && !(data[20] & 0xc1) && data.readUIntLE(21, 3) === 0) {
+    return { width: data.readUIntLE(24, 3) + 1, height: data.readUIntLE(27, 3) + 1 };
+  }
+  throw new Error(`Unsupported or invalid WebP header (${type})`);
 }
 
-for (const name of importedFigAssets) {
+function jpegDimensions(data) {
+  if (data[0] !== 0xff || data[1] !== 0xd8) throw new Error('Invalid JPEG signature');
+  // Skip metadata by segment length, including any embedded thumbnail, up to the frame header.
+  let offset = 2;
+  while (offset < data.length && data[offset] === 0xff) {
+    while (data[offset] === 0xff) offset++;
+    const marker = data[offset++];
+    if (marker === 0xda || marker === 0xd9 || offset + 2 > data.length) break;
+    if (marker < 0xc0 || (marker >= 0xd0 && marker <= 0xd8)) throw new Error('Invalid JPEG marker');
+    const length = data.readUInt16BE(offset);
+    if (length < 2 || offset + length > data.length) throw new Error('Invalid JPEG segment length');
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      if (length < 11 || length !== 8 + 3 * data[offset + 7]) throw new Error('Invalid JPEG frame header');
+      if (data.lastIndexOf(Buffer.from([0xff, 0xd9])) < offset + length) throw new Error('Truncated JPEG');
+      return { width: data.readUInt16BE(offset + 5), height: data.readUInt16BE(offset + 3) };
+    }
+    offset += length;
+  }
+  throw new Error('Missing JPEG frame header');
+}
+
+for (const name of new Set(assets)) {
   const file = join(root, 'src/assets', name);
-  if (!existsSync(file)) {
-    failures.push(`${name} is imported but does not exist`);
+  const isBanner = name.startsWith('banners/');
+  const ext = name.slice(name.lastIndexOf('.')).toLowerCase();
+  if (isBanner ? !['.jpg', '.jpeg'].includes(ext) : ext !== allowedExtension) {
+    failures.push(`${name} has unsupported extension ${ext}`);
     continue;
   }
-  const size = statSync(file).size;
-  const ext = name.slice(name.lastIndexOf('.')).toLowerCase();
+  let size, width, height;
+  try {
+    const data = readFileSync(file);
+    size = data.length;
+    ({ width, height } = isBanner ? jpegDimensions(data) : webpDimensions(data));
+  } catch (error) {
+    failures.push(`${name}: ${error.message}`);
+    continue;
+  }
+  if (!(width > 0 && height > 0)) {
+    failures.push(`${name} has invalid dimensions`);
+    continue;
+  }
+  const key = `image${imports.length}`;
+  imports.push(`import ${key} from "@/assets/${name}";`);
+  sizes.push(`  [${key}]: { width: ${width}, height: ${height} },`);
+
+  // The WebP and byte budgets apply to publication art only.
+  if (isBanner) continue;
   const isPoster = name.startsWith('posters/');
   const maxWidth = isPoster ? posterMaxWidth : defaultMaxWidth;
   const maxHeight = isPoster ? posterMaxHeight : defaultMaxHeight;
-  if (ext !== allowedExtension) failures.push(`${name} should be ${allowedExtension}, not ${ext}`);
   if (size > maxBytes) failures.push(`${name} is ${(size / 1024).toFixed(1)} KiB, budget is 350.0 KiB`);
-  const { width, height } = dimensions(file);
   if (width > maxWidth || height > maxHeight) {
     failures.push(`${name} is ${width}x${height}, budget is ${maxWidth}x${maxHeight}`);
   }
+}
+
+const generated = [
+  '// Generated by npm run update:images. Keys are the same Vite URLs used by the content.',
+  ...imports,
+  '',
+  'export const imageSizes: Record<string, { width: number; height: number }> = {',
+  ...sizes,
+  '};',
+  '',
+].join('\n');
+const write = process.argv.includes('--write');
+if (!write && (!existsSync(sizesFile) || readFileSync(sizesFile, 'utf8') !== generated)) {
+  failures.push('Image dimensions are out of date. Run npm run update:images.');
 }
 
 if (failures.length) {
@@ -46,4 +122,5 @@ if (failures.length) {
   process.exit(1);
 }
 
+if (write) writeFileSync(sizesFile, generated);
 console.log('Image asset checks passed.');

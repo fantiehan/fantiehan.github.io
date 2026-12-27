@@ -30,6 +30,7 @@
   --link: #2e4178;
   /* Rules are drawn in a slightly darker ink than --line: a thin hand stroke reads lighter than a solid line. */
   --rule: #cbbb98;
+  --rule-image: url("./assets/rules/rule.png?inline");
   --shadow-paper: rgba(60, 45, 20, 0.18);
   --shadow-print: rgba(60, 45, 20, 0.28);
   --serif: "Newsreader Variable", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
@@ -252,8 +253,8 @@ html.dark ::selection {
     right: 0;
     height: 8px;
     background: var(--rule);
-    -webkit-mask: url("./assets/rules/rule.png") repeat-x var(--rule-x, 0px) 0 / 800px 8px;
-    mask: url("./assets/rules/rule.png") repeat-x var(--rule-x, 0px) 0 / 800px 8px;
+    -webkit-mask: var(--rule-image) repeat-x var(--rule-x, 0px) 0 / 800px 8px;
+    mask: var(--rule-image) repeat-x var(--rule-x, 0px) 0 / 800px 8px;
     pointer-events: none;
   }
 
@@ -301,8 +302,8 @@ html.dark ::selection {
     bottom: -4px;
     height: 8px;
     background: var(--rule);
-    -webkit-mask: url("./assets/rules/rule.png") repeat-x var(--rule-x, -150px) 0 / 800px 8px;
-    mask: url("./assets/rules/rule.png") repeat-x var(--rule-x, -150px) 0 / 800px 8px;
+    -webkit-mask: var(--rule-image) repeat-x var(--rule-x, -150px) 0 / 800px 8px;
+    mask: var(--rule-image) repeat-x var(--rule-x, -150px) 0 / 800px 8px;
     pointer-events: none;
   }
 
@@ -419,6 +420,11 @@ html.dark ::selection {
   /* Set down on the rule when the drawing is done. */
   .scroll-pencil[data-rest="down"] .scroll-pencil-pen {
     transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  /* Reserve each plate's own proportions before its images are requested. */
+  .poster-plate img:not([src]) {
+    visibility: hidden;
   }
 
   /* The signature is a mask, so its ink follows the theme. */

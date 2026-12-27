@@ -1,5 +1,6 @@
-import { NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useRef } from "react";
+import { NavLink } from "react-router-dom";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import ButterflyMark from "@/components/ButterflyMark";
 import PenStroke from "@/components/PenStroke";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,22 @@ export default function NavBar() {
   const signatureVisible = useMasthead((state) => state.signatureVisible);
   const butterflyAway = useMasthead((state) => state.butterflyAway);
   const reduceMotion = useReducedMotion();
-  const { pathname } = useLocation();
+  // Record the shared underline’s live box on detach,
+  // including any in-flight transition, so a second click can redirect it.
+  const previous = useRef<DOMRect>();
+  const stroke = useRef<HTMLSpanElement | null>(null);
+  const moveStroke = useCallback((next: HTMLSpanElement | null) => {
+    if (!next) previous.current = stroke.current?.getBoundingClientRect();
+    stroke.current = next;
+    const from = previous.current;
+    if (!next || !from?.width || reduceMotion) return;
+    const to = next.getBoundingClientRect();
+    if (!to.width) return;
+    next.animate?.([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scaleX(${from.width / to.width})` },
+      { transform: "none" },
+    ], { duration: 500, easing: "cubic-bezier(0.3, 0, 0.2, 1)" });
+  }, [reduceMotion]);
 
   return (
     <header className="paper-grain rule-b sticky top-0 z-40 bg-[var(--paper)]">
@@ -37,7 +53,7 @@ export default function NavBar() {
           </span>
           <AnimatePresence initial={false}>
             {signatureVisible ? null : (
-              <motion.span
+              <m.span
                 key="name"
                 className="hidden sm:inline"
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -6 }}
@@ -46,7 +62,7 @@ export default function NavBar() {
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               >
                 {profile.name}
-              </motion.span>
+              </m.span>
             )}
           </AnimatePresence>
         </NavLink>
@@ -70,14 +86,12 @@ export default function NavBar() {
                     {item.label}
                     {/* The one pen stroke in the bar, which travels to whichever page is open. */}
                     {isActive ? (
-                      <motion.span
-                        layoutId="nav-stroke"
-                        layoutDependency={pathname}
-                        className="absolute -bottom-1.5 left-0 right-0 block"
-                        transition={{ duration: reduceMotion ? 0 : 0.5, ease: [0.3, 0, 0.2, 1] }}
+                      <span
+                        ref={moveStroke}
+                        className="absolute -bottom-1.5 left-0 right-0 block origin-left"
                       >
                         <PenStroke className="h-1.5 w-full text-[var(--accent)]" />
-                      </motion.span>
+                      </span>
                     ) : null}
                   </>
                 )}
